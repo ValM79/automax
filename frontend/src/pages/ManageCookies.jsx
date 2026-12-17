@@ -20,7 +20,7 @@ export default function ManageCookies() {
       <Navbar />
       <div className="max-w-2xl mx-auto px-4 py-10">
         <div className="flex items-center gap-2 text-sm text-muted-foreground mb-6">
-          <Link to="/" className="hover:text-primary transition-colors">Home</Link>
+          <Link to="/" className="hover:text-foreground transition-colors">Home</Link>
           <span>›</span>
           <span className="text-foreground font-medium">Manage Cookies</span>
         </div>

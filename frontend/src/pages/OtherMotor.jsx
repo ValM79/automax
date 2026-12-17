@@ -51,7 +51,7 @@ export default function OtherMotor() {
         <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
           <BackButton />
           <span>›</span>
-          <Link to="/" className="hover:text-primary transition-colors">Home</Link>
+          <Link to="/" className="hover:text-foreground transition-colors">Home</Link>
           <span>›</span>
           <span className="text-foreground font-medium">Other items</span>
         </div>

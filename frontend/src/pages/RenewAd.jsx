@@ -129,7 +129,7 @@ export default function RenewAd() {
         <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
           <BackButton />
           <span>›</span>
-          <Link to="/my-ads" className="hover:text-primary transition-colors">My Ads</Link>
+          <Link to="/my-ads" className="hover:text-foreground transition-colors">My Ads</Link>
           <span>›</span>
           <span className="text-foreground font-medium">Upload your Ad</span>
         </div>

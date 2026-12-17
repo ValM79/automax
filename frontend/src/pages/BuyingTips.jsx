@@ -77,7 +77,7 @@ export default function BuyingTips() {
           <div>
             {/* Breadcrumb */}
             <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-              <Link to="/" className="hover:text-primary transition-colors">AutoMax</Link>
+              <Link to="/" className="hover:text-foreground transition-colors">AutoMax</Link>
               <span>›</span>
               <span className="text-foreground font-medium">Buying Tips</span>
             </div>
