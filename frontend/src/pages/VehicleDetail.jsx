@@ -289,13 +289,13 @@ export default function VehicleDetail() {
       <div className="max-w-5xl mx-auto px-4 py-6">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-sm text-muted-foreground mb-5 flex-wrap">
-          <Link to="/cars-for-sale" className="flex items-center gap-1 hover:text-primary transition-colors">
+          <Link to="/cars-for-sale" className="flex items-center gap-1 hover:text-foreground transition-colors">
             <ArrowLeft className="w-3.5 h-3.5" /> Back to listings
           </Link>
           <span>›</span>
-          <Link to="/" className="hover:text-primary transition-colors">Home</Link>
+          <Link to="/" className="hover:text-foreground transition-colors">Home</Link>
           <span>›</span>
-          <Link to="/cars-for-sale" className="hover:text-primary transition-colors">Cars For Sale</Link>
+          <Link to="/cars-for-sale" className="hover:text-foreground transition-colors">Cars For Sale</Link>
           <span>›</span>
           <span className="text-foreground font-medium">{car.title}</span>
         </div>
