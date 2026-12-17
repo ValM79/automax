@@ -320,11 +320,11 @@ export default function EditAd() {
       <Navbar />
       <div className="max-w-3xl mx-auto px-4 py-6">
         <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-          <button onClick={handleBack} className="flex items-center gap-1 hover:text-primary transition-colors min-h-[44px]">
+          <button onClick={handleBack} className="flex items-center gap-1 hover:text-foreground transition-colors min-h-[44px]">
             <ChevronLeft className="w-4 h-4" /> Back
           </button>
           <span>›</span>
-          <Link to="/my-ads" className="hover:text-primary transition-colors">My Ads</Link>
+          <Link to="/my-ads" className="hover:text-foreground transition-colors">My Ads</Link>
           <span>›</span>
           <span className="text-foreground font-medium">Edit Ad</span>
         </div>
