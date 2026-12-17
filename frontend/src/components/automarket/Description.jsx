@@ -68,7 +68,7 @@ export default function Description({ description, sellerName }) {
         <button
           onClick={() => setExpanded(v => !v)}
           aria-expanded={!clamped}
-          className="text-sm font-bold text-foreground underline mt-4 hover:text-primary transition-colors"
+          className="text-sm font-bold text-foreground underline mt-4 hover:text-muted-foreground transition-colors"
         >
           {expanded ? 'Read less' : 'Read more'}
         </button>
