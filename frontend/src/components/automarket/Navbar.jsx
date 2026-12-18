@@ -83,7 +83,7 @@ export default function Navbar() {
           {!isRootPage ? (
             <button
               onClick={() => navigate(-1)}
-              className="lg:hidden flex items-center gap-1 text-foreground text-sm font-medium hover:text-primary transition-colors flex-shrink-0">
+              className="lg:hidden flex items-center gap-1 text-foreground text-sm font-medium hover:text-muted-foreground transition-colors flex-shrink-0">
               <ArrowLeft className="w-5 h-5" />
               <span className="hidden sm:inline">Back</span>
             </button>

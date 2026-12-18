@@ -14,7 +14,7 @@ let navDepth = 0;
  * home route when the current page was loaded directly (e.g. deep-linked
  * URL in an Android WebView) so the user is never stranded.
  */
-export default function BackButton({ fallback = '/', className = 'flex items-center gap-1 hover:text-primary transition-colors' }) {
+export default function BackButton({ fallback = '/', className = 'flex items-center gap-1 hover:text-foreground transition-colors' }) {
   const navigate = useNavigate();
   const location = useLocation();
   const navType = useNavigationType();
