@@ -50,6 +50,7 @@ export default function EditAd() {
   const [existingPhotos, setExistingPhotos] = useState([]);
   const [existingThumbs, setExistingThumbs] = useState({});
   const [existingLarge, setExistingLarge] = useState({});
+  const [existingSizes, setExistingSizes] = useState({});
   const [newPhotos, setNewPhotos] = useState([]);
   const [dragOver, setDragOver] = useState(false);
   const [viewerIndex, setViewerIndex] = useState(null);
@@ -136,6 +137,7 @@ export default function EditAd() {
         setExistingPhotos(ad.photos || []);
         setExistingThumbs(ad.photoThumbs || {});
         setExistingLarge(ad.photoLarge || {});
+        setExistingSizes(ad.photoSizes || {});
       } catch {
         setError('Could not load this ad.');
       } finally {
@@ -214,7 +216,7 @@ export default function EditAd() {
   };
 
   const uploadNewPhotos = async () => {
-    if (newPhotos.length === 0) return { urls: [], thumbs: {}, larges: {} };
+    if (newPhotos.length === 0) return { urls: [], thumbs: {}, larges: {}, sizes: {} };
     return uploadPhotosWithThumbs(newPhotos);
   };
 
@@ -243,7 +245,7 @@ export default function EditAd() {
     if (!validateForm()) return;
     setSaving(true);
     try {
-      const { urls: uploadedNew, thumbs: uploadedThumbs, larges: uploadedLarges } = await uploadNewPhotos();
+      const { urls: uploadedNew, thumbs: uploadedThumbs, larges: uploadedLarges, sizes: uploadedSizes } = await uploadNewPhotos();
       const allPhotos = [...existingPhotos, ...uploadedNew];
       // Card copies follow the photos: keep the ones still in use, add the new ones.
       const allThumbs = {};
@@ -252,6 +254,9 @@ export default function EditAd() {
       const allLarge = {};
       const knownLarge = { ...existingLarge, ...uploadedLarges };
       allPhotos.forEach((url) => { if (knownLarge[url]) allLarge[url] = knownLarge[url]; });
+      const allSizes = {};
+      const knownSizes = { ...existingSizes, ...uploadedSizes };
+      allPhotos.forEach((url) => { if (knownSizes[url]) allSizes[url] = knownSizes[url]; });
       await api.entities.UserAd.update(id, {
         title: form.title,
         description: form.description,
@@ -293,7 +298,8 @@ export default function EditAd() {
         vatNumber: form.isTrader ? form.vatNumber.trim() : '',
         photos: allPhotos,
         photoThumbs: allThumbs,
-        photoLarge: allLarge
+        photoLarge: allLarge,
+        photoSizes: allSizes
       });
       navigate('/my-ads');
     } catch (e) {

@@ -1241,7 +1241,7 @@ export default function PlaceAd() {
                 setCheckoutLoading(true);
                 try {
                   // Upload photos to permanent storage before redirect
-                  const { urls: uploadedPhotoUrls, thumbs: uploadedPhotoThumbs, larges: uploadedPhotoLarge } = photos.length > 0 ? await uploadPhotosWithThumbs(photos) : { urls: [], thumbs: {}, larges: {} };
+                  const { urls: uploadedPhotoUrls, thumbs: uploadedPhotoThumbs, larges: uploadedPhotoLarge, sizes: uploadedPhotoSizes } = photos.length > 0 ? await uploadPhotosWithThumbs(photos) : { urls: [], thumbs: {}, larges: {}, sizes: {} };
 
                   // Create the ad as 'pending' — the Stripe webhook activates it
                   // only after a signature-verified checkout.session.completed event.
@@ -1289,6 +1289,7 @@ export default function PlaceAd() {
                     photos: uploadedPhotoUrls,
                     photoThumbs: uploadedPhotoThumbs,
                     photoLarge: uploadedPhotoLarge,
+                    photoSizes: uploadedPhotoSizes,
                     status: 'pending'
                   };
                   // Reuse an existing pending ad with the same title instead of

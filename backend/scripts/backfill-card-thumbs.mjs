@@ -1,6 +1,7 @@
 // One-off: give every EXISTING ad the extra photo copies new ads get at upload time:
 //   - card copy   (smart-cropped 800x600, sharpened)      -> ad.photoThumbs  (key <photo>_card.jpg)
 //   - gallery copy (uncropped, 1400px long edge, sharpened) -> ad.photoLarge   (key <photo>_lg.jpg)
+//   - exact-size copies, 700 and 1000 px wide, sharpened   -> ad.photoSizes   (keys <photo>_700.jpg, _1000.jpg)
 // Run by hand:
 //
 //   cd backend/scripts && npm install
@@ -25,6 +26,9 @@ const CDN = 'https://d2c6stukmp31m1.cloudfront.net/';
 const OUT = path.resolve('thumb-preview');
 const W = 800, H = 600;
 const LARGE_MAX = 1400;
+const SIZE_WIDTHS = [700, 1000];
+// Same 3x3 sharpen (strength 0.5) the website's uploader applies to new ads, so old and new look alike.
+const SHARPEN_KERNEL = { width: 3, height: 3, kernel: [0, -0.5, 0, -0.5, 3, -0.5, 0, -0.5, 0], scale: 1, offset: 0 };
 
 const s3 = new S3Client({ region: REGION });
 const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({ region: REGION }));
@@ -65,6 +69,23 @@ async function makeLarge(buf) {
     .toBuffer();
 }
 
+// Exact-size copies: made straight from the original with a Lanczos shrink and the same
+// sharpening as the uploader, so thin lines (stitching, panel gaps) stay continuous on the page.
+async function makeSizes(buf) {
+  const base = await sharp(buf, { failOn: 'none' }).rotate().toBuffer();
+  const { width } = await sharp(base).metadata();
+  const out = {};
+  for (const w of SIZE_WIDTHS) {
+    if (width <= w * 1.07) continue;
+    out[w] = await sharp(base)
+      .resize({ width: w, kernel: 'lanczos3' })
+      .convolve(SHARPEN_KERNEL)
+      .jpeg({ quality: 88, mozjpeg: true })
+      .toBuffer();
+  }
+  return out;
+}
+
 const items = [];
 let startKey;
 do {
@@ -76,7 +97,7 @@ do {
 console.log(`${items.length} ads in ${TABLE}. Mode: ${APPLY ? 'APPLY (writes to S3 + DynamoDB)' : 'DRY RUN (local previews only)'}`);
 fs.mkdirSync(OUT, { recursive: true });
 
-let made = 0, madeLarge = 0, skipped = 0, failed = 0, adsUpdated = 0;
+let made = 0, madeLarge = 0, madeSizes = 0, skipped = 0, failed = 0, adsUpdated = 0;
 const put = (key, body) => s3.send(new PutObjectCommand({
   Bucket: BUCKET, Key: key, Body: body, ContentType: 'image/jpeg',
   CacheControl: 'public, max-age=31536000, immutable',
@@ -86,13 +107,16 @@ for (const ad of items) {
   if (photos.length === 0) continue;
   const thumbs = { ...(ad.photoThumbs || {}) };
   const larges = { ...(ad.photoLarge || {}) };
+  const sizes = { ...(ad.photoSizes || {}) };
   let changed = false;
   for (const url of photos) {
     if (!url.startsWith(CDN + 'ads/')) { skipped++; continue; } // not one of ours
     const needThumb = !thumbs[url];
     // A photo that was too small for a gallery copy is recorded as "" so it is not retried forever.
     const needLarge = larges[url] === undefined;
-    if (!needThumb && !needLarge) { skipped++; continue; }
+    // {} is stored for a photo too small for any exact-size copy, so it is not retried.
+    const needSizes = sizes[url] === undefined;
+    if (!needThumb && !needLarge && !needSizes) { skipped++; continue; }
     const key = url.slice(CDN.length);
     const stem = key.replace(/\.[^./]+$/, '');
     try {
@@ -103,6 +127,18 @@ for (const ad of items) {
         if (APPLY) await put(stem + '_card.jpg', out);
         thumbs[url] = CDN + stem + '_card.jpg';
         made++;
+        changed = true;
+      }
+      if (needSizes) {
+        const made2 = await makeSizes(buf);
+        const urls = {};
+        for (const [w, out] of Object.entries(made2)) {
+          fs.writeFileSync(path.join(OUT, `${ad.id.slice(0, 8)}_${path.basename(stem)}_${w}.jpg`), out);
+          if (APPLY) await put(`${stem}_${w}.jpg`, out);
+          urls[w] = `${CDN}${stem}_${w}.jpg`;
+          madeSizes++;
+        }
+        sizes[url] = urls;
         changed = true;
       }
       if (needLarge) {
@@ -127,9 +163,9 @@ for (const ad of items) {
       await ddb.send(new UpdateCommand({
         TableName: TABLE,
         Key: { id: ad.id },
-        UpdateExpression: 'SET photoThumbs = :t, photoLarge = :l',
+        UpdateExpression: 'SET photoThumbs = :t, photoLarge = :l, photoSizes = :z',
         ConditionExpression: 'attribute_exists(id) AND photos = :p',
-        ExpressionAttributeValues: { ':t': thumbs, ':l': larges, ':p': ad.photos },
+        ExpressionAttributeValues: { ':t': thumbs, ':l': larges, ':z': sizes, ':p': ad.photos },
       }));
       adsUpdated++;
     } catch (err) {
@@ -139,5 +175,5 @@ for (const ad of items) {
   }
   console.log(`${ad.id.slice(0, 8)}  ${String(ad.title || '').slice(0, 40).padEnd(40)}  photos ${photos.length}  ${changed ? 'updated' : 'already complete'}`);
 }
-console.log(`\nDone. card copies: ${made}, gallery copies: ${madeLarge}, skipped: ${skipped}, failed: ${failed}${APPLY ? `, ads updated: ${adsUpdated}` : ' (dry run - nothing written to AWS)'}`);
+console.log(`\nDone. card copies: ${made}, gallery copies: ${madeLarge}, exact-size copies: ${madeSizes}, skipped: ${skipped}, failed: ${failed}${APPLY ? `, ads updated: ${adsUpdated}` : ' (dry run - nothing written to AWS)'}`);
 console.log(`Previews saved in ${OUT}`);

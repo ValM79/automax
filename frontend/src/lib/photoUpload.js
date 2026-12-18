@@ -148,6 +148,37 @@ export async function makeGalleryCopy(file) {
   return new File([blob], 'gallery.jpg', { type: 'image/jpeg' });
 }
 
+// Exact-size copies for the big photo ---------------------------------------------
+// Thin detail (stitching, panel lines) turns into jagged dashes when the browser shrinks a
+// big image a second time (e.g. our 1400px copy down to the ~700px the page shows). So we
+// also keep copies made at the sizes the page really displays: 700 px wide (normal desktop
+// screens) and 1000 px wide (in-between phones). The page lists them in a srcset and the
+// browser picks the closest, so it never has to shrink much. Keyed by width in pixels.
+const GALLERY_WIDTHS = [700, 1000];
+
+export async function makeGallerySizes(file) {
+  const source = await decodeWithOrientation(file);
+  const sw = source.width;
+  const sh = source.height;
+  const out = {};
+  for (const w of GALLERY_WIDTHS) {
+    if (sw <= w * 1.07) continue; // photo is already about that small: no extra copy
+    const dh = Math.round(sh * (w / sw));
+    const canvas = drawScaled(source, 0, 0, sw, sh, w, dh);
+    sharpen(canvas, 0.5);
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob(
+        (b) => (b ? resolve(b) : reject(new Error('Could not process gallery size'))),
+        'image/jpeg',
+        0.88
+      );
+    });
+    out[w] = new File([blob], `gallery-${w}.jpg`, { type: 'image/jpeg' });
+  }
+  if (typeof source.close === 'function') source.close();
+  return out;
+}
+
 // Builds the card copy from an already-resized upload (orientation is already
 // baked in, and it is small, so decoding it again is cheap).
 export async function makeCardThumbnail(file) {
@@ -178,8 +209,9 @@ export async function makeCardThumbnail(file) {
 }
 
 // Resizes and uploads every photo in photoList (each { file: File }), plus a
-// card-sized copy and a sharpened gallery copy of each. Returns { urls, thumbs, larges }:
-// thumbs / larges map each full photo URL to its card / gallery copy. A failed copy is
+// card-sized copy and a sharpened gallery copy of each. Returns { urls, thumbs, larges, sizes }:
+// thumbs / larges map each full photo URL to its card / 1400px gallery copy; sizes maps it to
+// { 700: url, 1000: url } exact-size copies. A failed copy is
 // skipped on purpose (the page then falls back to the full photo); a failed photo still
 // throws, as below.
 // Throws with a specific message if any upload fails, rather than silently
@@ -198,12 +230,21 @@ export async function uploadPhotosWithThumbs(photoList) {
           .then((g) => (g ? api.integrations.Core.UploadFile({ file: g }) : null))
           .then((r) => (r ? r.file_url : null))
           .catch(() => null);
-        const [result, thumbUrl, largeUrl] = await Promise.all([
+        const sizesPromise = makeGallerySizes(resized)
+          .then(async (files) => {
+            const entries = await Promise.all(
+              Object.entries(files).map(async ([w, f]) => [w, (await api.integrations.Core.UploadFile({ file: f })).file_url])
+            );
+            return Object.fromEntries(entries);
+          })
+          .catch(() => ({}));
+        const [result, thumbUrl, largeUrl, sizeUrls] = await Promise.all([
           api.integrations.Core.UploadFile({ file: resized }),
           thumbPromise,
           largePromise,
+          sizesPromise,
         ]);
-        return { url: result.file_url, thumbUrl, largeUrl };
+        return { url: result.file_url, thumbUrl, largeUrl, sizeUrls };
       } catch (err) {
         return { error: err?.message || 'Upload failed' };
       }
@@ -219,11 +260,13 @@ export async function uploadPhotosWithThumbs(photoList) {
   }
   const thumbs = {};
   const larges = {};
+  const sizes = {};
   results.forEach((r) => {
     if (r.thumbUrl) thumbs[r.url] = r.thumbUrl;
     if (r.largeUrl) larges[r.url] = r.largeUrl;
+    if (r.sizeUrls && Object.keys(r.sizeUrls).length) sizes[r.url] = r.sizeUrls;
   });
-  return { urls: results.map((r) => r.url), thumbs, larges };
+  return { urls: results.map((r) => r.url), thumbs, larges, sizes };
 }
 
 // Original helper, kept for any caller that only wants the photo URLs.
