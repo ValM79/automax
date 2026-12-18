@@ -190,6 +190,7 @@ export default function SellerAds() {
             vehicleModel: ad.vehicleModel,
             bodyType: ad.bodyType,
             vehicleTrim: ad.vehicleTrim,
+            _raw: ad,
           }));
       })
       .catch(() => []);

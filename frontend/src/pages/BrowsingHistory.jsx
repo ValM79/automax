@@ -26,7 +26,7 @@ export default function BrowsingHistory() {
   };
 
   const handleCardClick = (item) => {
-    navigate(`/vehicle/${item.id}`, { state: { car: item } });
+    navigate(`/vehicle/${item.id}`, { state: { car: item, from: '/browsing-history' } });
   };
 
   return (

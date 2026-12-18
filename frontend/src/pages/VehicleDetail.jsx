@@ -15,6 +15,7 @@ import NotifyMeBar from '../components/automarket/NotifyMeBar';
 import { DealerExtrasList } from '../components/automarket/DealerExtras';
 import SellerCard from '../components/automarket/SellerCard';
 import { formatLocation } from '@/lib/formatLocation';
+import { listingTargetFor } from '@/lib/listingRoute';
 import MessageModal from '../components/automarket/MessageModal';
 import { setSeoMeta } from '../components/SeoManager';
 
@@ -74,6 +75,10 @@ export default function VehicleDetail() {
   });
 
   const car = carFromState || fetchedCar;
+  // Where the ad belongs (its category page), and where "Back to listings" goes: the page the person
+  // clicked the ad on (filters kept) when we know it, else the ad's own category page.
+  const listing = listingTargetFor(car?._raw || car);
+  const backTo = location.state?.from || listing.path;
 
   // Fetch vehicle by ID when arriving via direct link / reload (no location.state)
   useEffect(() => {
@@ -289,13 +294,13 @@ export default function VehicleDetail() {
       <div className="max-w-5xl xl:max-w-7xl mx-auto px-4 py-6">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-sm text-muted-foreground mb-5 flex-wrap">
-          <Link to="/cars-for-sale" className="flex items-center gap-1 hover:text-foreground transition-colors">
+          <Link to={backTo} className="flex items-center gap-1 hover:text-foreground transition-colors">
             <ArrowLeft className="w-3.5 h-3.5" /> Back to listings
           </Link>
           <span>›</span>
           <Link to="/" className="hover:text-foreground transition-colors">Home</Link>
           <span>›</span>
-          <Link to="/cars-for-sale" className="hover:text-foreground transition-colors">Cars For Sale</Link>
+          <Link to={listing.path} className="hover:text-foreground transition-colors">{listing.label}</Link>
           <span>›</span>
           <span className="text-foreground font-medium">{car.title}</span>
         </div>

@@ -121,5 +121,7 @@ export function userAdToListingItem(ad) {
     noAccidents: ad.noAccidents,
     roadTax: ad.roadTax,
     adType: ad.adType,
+    // The full ad record: the ad page reads its category and its photo copies from here when opened from a card.
+    _raw: ad,
   };
 }
