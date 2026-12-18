@@ -205,7 +205,7 @@ export default function MyAds() {
                         </button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-52 rounded-xl p-1.5 shadow-lg">
-                        <DropdownMenuItem className={MENU_ITEM} onSelect={() => navigate(`/vehicle/${ad.id}`)}>
+                        <DropdownMenuItem className={MENU_ITEM} onSelect={() => navigate(`/vehicle/${ad.id}`, { state: { from: '/my-ads' } })}>
                           <Eye /> View
                         </DropdownMenuItem>
                         {/* a sold ad can't be renewed (the payment step only accepts pending, active or expired ads) */}
