@@ -311,6 +311,7 @@ export default function VehicleDetail() {
               key={car.id}
               images={galleryImages}
               displayImages={(galleryImages || []).map((u) => car._raw?.photoLarge?.[u] || null)}
+              displaySets={(galleryImages || []).map((u) => ({ small: car._raw?.photoSizes?.[u]?.[700], medium: car._raw?.photoSizes?.[u]?.[1000], large: car._raw?.photoLarge?.[u] || null }))}
               thumbImages={(galleryImages || []).map((u) => car._raw?.photoThumbs?.[u] || null)}
               title={car.title} />
             </div>

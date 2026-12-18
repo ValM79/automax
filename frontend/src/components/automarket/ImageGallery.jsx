@@ -5,15 +5,31 @@ import { Camera, X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from 'lucide-re
 // are optional lists, parallel to images, with a sharpened gallery-size copy (big photo) and
 // a card-size copy (small tiles). Missing entries fall back to the full photo, so older ads
 // work unchanged.
-export default function ImageGallery({ images = [], displayImages = [], thumbImages = [], title = '' }) {
+// displaySets (optional, parallel to images): { small, medium, large } = exact-size copies at
+// 700 / 1000 / 1400 px wide. When present the big photo gets a srcset so the browser picks the
+// copy closest to the size it really draws (no second big shrink = no jagged thin lines).
+const MAIN_SIZES = '(min-width: 1280px) 698px, (min-width: 1024px) 480px, 100vw';
+
+function srcSetOf(set) {
+  if (!set) return undefined;
+  const parts = [];
+  if (set.small) parts.push(`${set.small} 700w`);
+  if (set.medium) parts.push(`${set.medium} 1000w`);
+  if (set.large) parts.push(`${set.large} 1400w`);
+  return parts.length > 1 ? parts.join(', ') : undefined;
+}
+
+export default function ImageGallery({ images = [], displayImages = [], displaySets = [], thumbImages = [], title = '' }) {
   const photos = images.length > 0 ? images : [];
   const shown = photos.map((p, i) => displayImages[i] || p);
+  const srcSets = photos.map((_, i) => srcSetOf(displaySets[i]));
   const tiles = photos.map((p, i) => thumbImages[i] || p);
   // Looping strip: [last, ...photos, first]. activeIndex is logical (0..n-1, or
   // -1 / n for the one step onto a clone before it snaps back), so the strip
   // position is activeIndex + 1.
   const loops = photos.length > 1;
   const extendedPhotos = loops ? [shown[shown.length - 1], ...shown, shown[0]] : shown;
+  const extendedSets = loops ? [srcSets[srcSets.length - 1], ...srcSets, srcSets[0]] : srcSets;
   const stripOffset = loops ? 1 : 0;
   const photoCountRef = useRef(photos.length);
   photoCountRef.current = photos.length;
@@ -234,6 +250,8 @@ export default function ImageGallery({ images = [], displayImages = [], thumbIma
             <div key={i} className="relative w-full h-full flex-[0_0_100%] overflow-hidden">
               <img
                 src={photo}
+                srcSet={extendedSets[i]}
+                sizes={extendedSets[i] ? MAIN_SIZES : undefined}
                 alt={`${title} - photo ${(i % photos.length) + 1}`}
                 className="w-full h-full object-cover"
                 draggable={false}
