@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { sellerTypeOf } from '@/lib/accountType';
 import { api } from '@/api/apiClient';
+import { cardThumbFor } from '@/lib/photoUpload';
 
 /**
  * Fetches active user ads whose title or vehicleMake matches the given make keyword.
@@ -92,6 +93,7 @@ export function userAdToListingItem(ad) {
     fuel: ad.vehicleFuel,
     engine: ad.vehicleFuel,
     image: (ad.photos && ad.photos[0]) || null,
+    thumb: cardThumbFor(ad),
     images: ad.photos || [],
     photos: ad.photos ? ad.photos.length : 1,
     sellerType: sellerTypeOf(ad),

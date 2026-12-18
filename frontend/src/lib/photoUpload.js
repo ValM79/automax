@@ -1,4 +1,5 @@
 import { api } from '@/api/apiClient';
+import { pickCropWindow, CARD_ASPECT, PROXY_MAX } from '@/lib/smartCrop';
 
 // Phone cameras routinely produce 4000px+, multi-MB JPEGs, and store portrait
 // shots with the pixel buffer in landscape plus an EXIF orientation tag --
@@ -59,17 +60,113 @@ export async function resizeImageForUpload(file, maxDimension = 2000, quality = 
   return new File([blob], 'photo.jpg', { type: 'image/jpeg' });
 }
 
-// Resizes and uploads every photo in photoList (each { file: File }).
+// Card thumbnail --------------------------------------------------------------
+// The listing cards show a small 4:3 picture (about 320x240, up to ~400px wide
+// on phones). Handing the browser the full 2000px photo and letting it shrink
+// it ~6x gives soft, noisy cards, and cutting the exact middle of a tall phone
+// photo often chops the car. So at upload time we also make a purpose-built
+// card copy: cropped around the detail (see smartCrop.js), shrunk in steps and
+// lightly sharpened. 800x600 keeps it crisp on 2x/3x phone screens.
+const THUMB_W = 800;
+const THUMB_H = 600;
+
+function drawScaled(source, sx, sy, sw, sh, dw, dh) {
+  // Halve repeatedly until within 2x of the target: far better quality than one big jump.
+  let canvas = document.createElement('canvas');
+  canvas.width = Math.round(sw);
+  canvas.height = Math.round(sh);
+  let ctx = canvas.getContext('2d');
+  ctx.drawImage(source, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+  while (canvas.width / 2 >= dw && canvas.height / 2 >= dh) {
+    const next = document.createElement('canvas');
+    next.width = Math.round(canvas.width / 2);
+    next.height = Math.round(canvas.height / 2);
+    const nctx = next.getContext('2d');
+    nctx.imageSmoothingQuality = 'high';
+    nctx.drawImage(canvas, 0, 0, next.width, next.height);
+    canvas = next;
+  }
+  const out = document.createElement('canvas');
+  out.width = dw;
+  out.height = dh;
+  const octx = out.getContext('2d');
+  octx.imageSmoothingQuality = 'high';
+  octx.drawImage(canvas, 0, 0, dw, dh);
+  return out;
+}
+
+function sharpen(canvas, amount = 0.3) {
+  const ctx = canvas.getContext('2d');
+  const { width: w, height: h } = canvas;
+  const src = ctx.getImageData(0, 0, w, h);
+  const dst = ctx.createImageData(w, h);
+  const a = src.data, b = dst.data;
+  const k = amount;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      const up = (Math.max(0, y - 1) * w + x) * 4, dn = (Math.min(h - 1, y + 1) * w + x) * 4;
+      const lf = (y * w + Math.max(0, x - 1)) * 4, rt = (y * w + Math.min(w - 1, x + 1)) * 4;
+      for (let c = 0; c < 3; c++) {
+        const v = a[i + c] * (1 + 4 * k) - k * (a[up + c] + a[dn + c] + a[lf + c] + a[rt + c]);
+        b[i + c] = v < 0 ? 0 : v > 255 ? 255 : v;
+      }
+      b[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(dst, 0, 0);
+}
+
+// Builds the card copy from an already-resized upload (orientation is already
+// baked in, and it is small, so decoding it again is cheap).
+export async function makeCardThumbnail(file) {
+  const source = await decodeWithOrientation(file);
+  const sw = source.width;
+  const sh = source.height;
+  // small proxy for the crop-picking maths
+  const k = Math.min(1, PROXY_MAX / Math.max(sw, sh));
+  const pw = Math.max(1, Math.round(sw * k));
+  const ph = Math.max(1, Math.round(sh * k));
+  const proxy = document.createElement('canvas');
+  proxy.width = pw;
+  proxy.height = ph;
+  const pctx = proxy.getContext('2d', { willReadFrequently: true });
+  pctx.drawImage(source, 0, 0, pw, ph);
+  const win = pickCropWindow(pctx.getImageData(0, 0, pw, ph).data, pw, ph, CARD_ASPECT);
+  const canvas = drawScaled(source, win.x * sw, win.y * sh, win.w * sw, win.h * sh, THUMB_W, THUMB_H);
+  if (typeof source.close === 'function') source.close();
+  sharpen(canvas, 0.3);
+  const blob = await new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error('Could not process thumbnail'))),
+      'image/jpeg',
+      0.84
+    );
+  });
+  return new File([blob], 'card.jpg', { type: 'image/jpeg' });
+}
+
+// Resizes and uploads every photo in photoList (each { file: File }), plus a
+// card-sized copy of each. Returns { urls, thumbs } where thumbs maps each full
+// photo URL to its card copy. A failed thumbnail is skipped on purpose (the card
+// then falls back to the full photo); a failed photo still throws, as below.
 // Throws with a specific message if any upload fails, rather than silently
 // returning a partial list -- callers should let that error surface to the
 // user instead of saving a listing with fewer photos than they chose.
-export async function uploadPhotos(photoList) {
+export async function uploadPhotosWithThumbs(photoList) {
   const results = await Promise.all(
     photoList.map(async (p) => {
       try {
         const resized = await resizeImageForUpload(p.file);
-        const result = await api.integrations.Core.UploadFile({ file: resized });
-        return { url: result.file_url };
+        const thumbPromise = makeCardThumbnail(resized)
+          .then((t) => api.integrations.Core.UploadFile({ file: t }))
+          .then((r) => r.file_url)
+          .catch(() => null);
+        const [result, thumbUrl] = await Promise.all([
+          api.integrations.Core.UploadFile({ file: resized }),
+          thumbPromise,
+        ]);
+        return { url: result.file_url, thumbUrl };
       } catch (err) {
         return { error: err?.message || 'Upload failed' };
       }
@@ -83,5 +180,19 @@ export async function uploadPhotos(photoList) {
         : `${failedCount} of ${photoList.length} photos failed to upload. Please try again.`
     );
   }
-  return results.map((r) => r.url);
+  const thumbs = {};
+  results.forEach((r) => { if (r.thumbUrl) thumbs[r.url] = r.thumbUrl; });
+  return { urls: results.map((r) => r.url), thumbs };
+}
+
+// Original helper, kept for any caller that only wants the photo URLs.
+export async function uploadPhotos(photoList) {
+  return (await uploadPhotosWithThumbs(photoList)).urls;
+}
+
+// The card copy for an ad's first photo, or null for ads made before card
+// copies existed (the card then shows the full photo).
+export function cardThumbFor(ad) {
+  const first = ad?.photos?.[0];
+  return (first && ad?.photoThumbs?.[first]) || null;
 }

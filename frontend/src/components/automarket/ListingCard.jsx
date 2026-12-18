@@ -103,7 +103,17 @@ export default function ListingCard({ item, saved, onToggleSave, viewMode = 'lis
                   used on the big hero gallery (see ImageGallery.jsx) looked wrong
                   at this size with visible blur bars. Small cards crop; only the
                   full-size detail view needs to show photos completely uncropped. */}
-              <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
+              {/* Cards use the purpose-made card copy (item.thumb: smart-cropped, sharpened)
+                  when the ad has one; older ads, or a copy that fails to load, fall back to
+                  the full photo. */}
+              <img
+                src={item.thumb || item.image}
+                alt={item.title}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  if (item.thumb && e.currentTarget.src !== item.image) e.currentTarget.src = item.image;
+                }}
+              />
             </> :
             <div className="w-full h-full bg-secondary flex items-center justify-center"><span className="text-muted-foreground text-sm">No photo</span></div>
             }

@@ -12,6 +12,7 @@ import FiltersSidebar from '../components/automarket/FiltersSidebar';
 import Pagination from '../components/automarket/Pagination';
 import MobileCategoryFilters from '../components/automarket/MobileCategoryFilters';
 import { useUserAds, userAdToListingItem } from '../hooks/useUserAds';
+import { cardThumbFor } from '@/lib/photoUpload';
 const carListings = [];
 
 const ITEMS_PER_PAGE = 12;
@@ -118,6 +119,7 @@ export default function ElectricHybridCars() {
       monthly: null,
       photos: ad.photos ? ad.photos.length : 1,
       image: (ad.photos && ad.photos[0]) || 'https://images.unsplash.com/photo-1560958089-b8a63019b834?w=600&q=80',
+      thumb: cardThumbFor(ad),
       spotlight: ad.spotlight,
       sellerType: sellerTypeOf(ad),
       description: ad.description,

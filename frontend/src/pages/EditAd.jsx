@@ -5,7 +5,7 @@ import { Camera, Upload, X, Plus, Trash2, Save, Car, FileText, User, Phone, Mail
 import { DealerExtrasFields, extrasFromAd, extrasForSave } from '../components/automarket/DealerExtras';
 import { api } from '@/api/apiClient';
 import { useAuth } from '@/lib/AuthContext';
-import { uploadPhotos } from '@/lib/photoUpload';
+import { uploadPhotosWithThumbs } from '@/lib/photoUpload';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
 import MobileSelect from '../components/automarket/MobileSelect';
@@ -48,6 +48,7 @@ export default function EditAd() {
 
   const [form, setForm] = useState({});
   const [existingPhotos, setExistingPhotos] = useState([]);
+  const [existingThumbs, setExistingThumbs] = useState({});
   const [newPhotos, setNewPhotos] = useState([]);
   const [dragOver, setDragOver] = useState(false);
   const [viewerIndex, setViewerIndex] = useState(null);
@@ -132,6 +133,7 @@ export default function EditAd() {
           vatNumber: ad.vatNumber || ''
         });
         setExistingPhotos(ad.photos || []);
+        setExistingThumbs(ad.photoThumbs || {});
       } catch {
         setError('Could not load this ad.');
       } finally {
@@ -210,8 +212,8 @@ export default function EditAd() {
   };
 
   const uploadNewPhotos = async () => {
-    if (newPhotos.length === 0) return [];
-    return uploadPhotos(newPhotos);
+    if (newPhotos.length === 0) return { urls: [], thumbs: {} };
+    return uploadPhotosWithThumbs(newPhotos);
   };
 
   const validateForm = () => {
@@ -239,8 +241,12 @@ export default function EditAd() {
     if (!validateForm()) return;
     setSaving(true);
     try {
-      const uploadedNew = await uploadNewPhotos();
+      const { urls: uploadedNew, thumbs: uploadedThumbs } = await uploadNewPhotos();
       const allPhotos = [...existingPhotos, ...uploadedNew];
+      // Card copies follow the photos: keep the ones still in use, add the new ones.
+      const allThumbs = {};
+      const knownThumbs = { ...existingThumbs, ...uploadedThumbs };
+      allPhotos.forEach((url) => { if (knownThumbs[url]) allThumbs[url] = knownThumbs[url]; });
       await api.entities.UserAd.update(id, {
         title: form.title,
         description: form.description,
@@ -280,7 +286,8 @@ export default function EditAd() {
         businessName: form.isTrader ? form.businessName.trim() : '',
         businessAddress: form.isTrader ? form.businessAddress.trim() : '',
         vatNumber: form.isTrader ? form.vatNumber.trim() : '',
-        photos: allPhotos
+        photos: allPhotos,
+        photoThumbs: allThumbs
       });
       navigate('/my-ads');
     } catch (e) {
