@@ -1,13 +1,19 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Camera, X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from 'lucide-react';
 
-export default function ImageGallery({ images = [], title = '' }) {
+// images: the full-size photos (used by the full-screen viewer). displayImages / thumbImages
+// are optional lists, parallel to images, with a sharpened gallery-size copy (big photo) and
+// a card-size copy (small tiles). Missing entries fall back to the full photo, so older ads
+// work unchanged.
+export default function ImageGallery({ images = [], displayImages = [], thumbImages = [], title = '' }) {
   const photos = images.length > 0 ? images : [];
+  const shown = photos.map((p, i) => displayImages[i] || p);
+  const tiles = photos.map((p, i) => thumbImages[i] || p);
   // Looping strip: [last, ...photos, first]. activeIndex is logical (0..n-1, or
   // -1 / n for the one step onto a clone before it snaps back), so the strip
   // position is activeIndex + 1.
   const loops = photos.length > 1;
-  const extendedPhotos = loops ? [photos[photos.length - 1], ...photos, photos[0]] : photos;
+  const extendedPhotos = loops ? [shown[shown.length - 1], ...shown, shown[0]] : shown;
   const stripOffset = loops ? 1 : 0;
   const photoCountRef = useRef(photos.length);
   photoCountRef.current = photos.length;
@@ -180,7 +186,7 @@ export default function ImageGallery({ images = [], title = '' }) {
   // next to a full-width hero, so that breakpoint keeps the horizontal strip.
   const extraCount = photos.length - 1;
   const showOverlay = extraCount > 3;
-  const thumbSlots = showOverlay ? 2 : Math.min(extraCount, 3);
+  const thumbSlots = Math.min(extraCount, 3);
   const selectPhoto = (i) => { setNoTransition(false); setActiveIndex(i); };
 
   return (
@@ -202,10 +208,10 @@ export default function ImageGallery({ images = [], title = '' }) {
                 onClick={() => isOverlayTile ? openLightbox(photoIndex) : selectPhoto(photoIndex)}
                 className="relative flex-1 min-h-0 overflow-hidden"
               >
-                <img src={photos[photoIndex]} alt={`Thumbnail ${photoIndex + 1}`} className="w-full h-full object-cover" />
+                <img src={tiles[photoIndex]} alt={`Thumbnail ${photoIndex + 1}`} className="w-full h-full object-cover" />
                 {isOverlayTile && (
                   <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                    <span className="text-white text-2xl font-bold">+{photos.length - 3}</span>
+                    <span className="text-white text-2xl font-bold">+{photos.length - 4}</span>
                   </div>
                 )}
               </button>
@@ -288,7 +294,7 @@ export default function ImageGallery({ images = [], title = '' }) {
                 i === displayIndex ? 'border-b-2 border-primary' : ''
               }`}
             >
-              <img src={photo} alt={`Thumbnail ${i + 1}`} className="w-full h-full object-cover" />
+              <img src={tiles[i]} alt={`Thumbnail ${i + 1}`} className="w-full h-full object-cover" />
             </button>
           ))}
         </div>

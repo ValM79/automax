@@ -310,6 +310,8 @@ export default function VehicleDetail() {
               <ImageGallery
               key={car.id}
               images={galleryImages}
+              displayImages={(galleryImages || []).map((u) => car._raw?.photoLarge?.[u] || null)}
+              thumbImages={(galleryImages || []).map((u) => car._raw?.photoThumbs?.[u] || null)}
               title={car.title} />
             </div>
 

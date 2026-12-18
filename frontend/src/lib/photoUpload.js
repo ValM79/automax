@@ -117,6 +117,37 @@ function sharpen(canvas, amount = 0.3) {
   ctx.putImageData(dst, 0, 0);
 }
 
+// Gallery copy -----------------------------------------------------------------
+// The big photo on the ad page is shown ~700px wide. Letting the browser shrink the
+// 2000px original ~3x leaves it slightly soft, so we also keep a sharpened 1400px
+// copy (uncropped) for the page itself; the full-screen viewer still opens the
+// original. Photos already <= 1500px need no extra copy.
+const GALLERY_MAX = 1400;
+
+export async function makeGalleryCopy(file) {
+  const source = await decodeWithOrientation(file);
+  const sw = source.width;
+  const sh = source.height;
+  if (Math.max(sw, sh) <= GALLERY_MAX * 1.07) {
+    if (typeof source.close === 'function') source.close();
+    return null;
+  }
+  const k = GALLERY_MAX / Math.max(sw, sh);
+  const dw = Math.round(sw * k);
+  const dh = Math.round(sh * k);
+  const canvas = drawScaled(source, 0, 0, sw, sh, dw, dh);
+  if (typeof source.close === 'function') source.close();
+  sharpen(canvas, 0.3);
+  const blob = await new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error('Could not process gallery copy'))),
+      'image/jpeg',
+      0.84
+    );
+  });
+  return new File([blob], 'gallery.jpg', { type: 'image/jpeg' });
+}
+
 // Builds the card copy from an already-resized upload (orientation is already
 // baked in, and it is small, so decoding it again is cheap).
 export async function makeCardThumbnail(file) {
@@ -147,9 +178,10 @@ export async function makeCardThumbnail(file) {
 }
 
 // Resizes and uploads every photo in photoList (each { file: File }), plus a
-// card-sized copy of each. Returns { urls, thumbs } where thumbs maps each full
-// photo URL to its card copy. A failed thumbnail is skipped on purpose (the card
-// then falls back to the full photo); a failed photo still throws, as below.
+// card-sized copy and a sharpened gallery copy of each. Returns { urls, thumbs, larges }:
+// thumbs / larges map each full photo URL to its card / gallery copy. A failed copy is
+// skipped on purpose (the page then falls back to the full photo); a failed photo still
+// throws, as below.
 // Throws with a specific message if any upload fails, rather than silently
 // returning a partial list -- callers should let that error surface to the
 // user instead of saving a listing with fewer photos than they chose.
@@ -162,11 +194,16 @@ export async function uploadPhotosWithThumbs(photoList) {
           .then((t) => api.integrations.Core.UploadFile({ file: t }))
           .then((r) => r.file_url)
           .catch(() => null);
-        const [result, thumbUrl] = await Promise.all([
+        const largePromise = makeGalleryCopy(resized)
+          .then((g) => (g ? api.integrations.Core.UploadFile({ file: g }) : null))
+          .then((r) => (r ? r.file_url : null))
+          .catch(() => null);
+        const [result, thumbUrl, largeUrl] = await Promise.all([
           api.integrations.Core.UploadFile({ file: resized }),
           thumbPromise,
+          largePromise,
         ]);
-        return { url: result.file_url, thumbUrl };
+        return { url: result.file_url, thumbUrl, largeUrl };
       } catch (err) {
         return { error: err?.message || 'Upload failed' };
       }
@@ -181,8 +218,12 @@ export async function uploadPhotosWithThumbs(photoList) {
     );
   }
   const thumbs = {};
-  results.forEach((r) => { if (r.thumbUrl) thumbs[r.url] = r.thumbUrl; });
-  return { urls: results.map((r) => r.url), thumbs };
+  const larges = {};
+  results.forEach((r) => {
+    if (r.thumbUrl) thumbs[r.url] = r.thumbUrl;
+    if (r.largeUrl) larges[r.url] = r.largeUrl;
+  });
+  return { urls: results.map((r) => r.url), thumbs, larges };
 }
 
 // Original helper, kept for any caller that only wants the photo URLs.
