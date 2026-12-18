@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Camera, X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from 'lucide-react';
 
 // images: the full-size photos (used by the full-screen viewer). displayImages / thumbImages
@@ -8,38 +8,6 @@ import { Camera, X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from 'lucide-re
 // displaySets (optional, parallel to images): { small, medium, large } = exact-size copies at
 // 700 / 1000 / 1400 px wide. When present the big photo gets a srcset so the browser picks the
 // copy closest to the size it really draws (no second big shrink = no jagged thin lines).
-// One slide of the big photo. A photo close to landscape fills the frame (object-cover). A tall (phone held
-// upright) or very wide photo would be cropped to a thin middle slice and look zoomed in, so it is shown whole
-// (object-contain) over a soft blurred copy of itself that fills the rest of the frame.
-function Slide({ src, srcSet, sizes, alt }) {
-  const [whole, setWhole] = useState(false);
-  const imgRef = useRef(null);
-  const judge = (img) => {
-    if (!img || !img.naturalWidth || !img.naturalHeight) return;
-    const ratio = img.naturalWidth / img.naturalHeight;
-    setWhole(ratio < 1.15 || ratio > 2.1);
-  };
-  useLayoutEffect(() => { if (imgRef.current?.complete) judge(imgRef.current); }, [src]);
-  return (
-    <div className="relative w-full h-full flex-[0_0_100%] overflow-hidden">
-      {whole && (
-        <img src={src} alt="" aria-hidden="true" draggable={false}
-          className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-70" />
-      )}
-      <img
-        ref={imgRef}
-        src={src}
-        srcSet={srcSet}
-        sizes={sizes}
-        alt={alt}
-        onLoad={(e) => judge(e.currentTarget)}
-        className={`relative w-full h-full ${whole ? 'object-contain' : 'object-cover'}`}
-        draggable={false}
-      />
-    </div>
-  );
-}
-
 const MAIN_SIZES = '(min-width: 1280px) 698px, (min-width: 1024px) 480px, 100vw';
 
 function srcSetOf(set) {
@@ -279,13 +247,16 @@ export default function ImageGallery({ images = [], displayImages = [], displayS
           onTransitionEnd={handleTransitionEnd}
         >
           {extendedPhotos.map((photo, i) => (
-            <Slide
-              key={i}
-              src={photo}
-              srcSet={extendedSets[i]}
-              sizes={extendedSets[i] ? MAIN_SIZES : undefined}
-              alt={`${title} - photo ${(i % photos.length) + 1}`}
-            />
+            <div key={i} className="relative w-full h-full flex-[0_0_100%] overflow-hidden">
+              <img
+                src={photo}
+                srcSet={extendedSets[i]}
+                sizes={extendedSets[i] ? MAIN_SIZES : undefined}
+                alt={`${title} - photo ${(i % photos.length) + 1}`}
+                className="w-full h-full object-cover"
+                draggable={false}
+              />
+            </div>
           ))}
         </div>
 
