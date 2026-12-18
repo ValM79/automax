@@ -192,7 +192,7 @@ export default function ImageGallery({ images = [], title = '' }) {
           mirror of the usual main-left / thumbs-right arrangement, so our
           layout has a look of its own. */}
       {photos.length > 1 && (
-        <div className="hidden lg:flex lg:flex-col lg:w-[220px] lg:h-[420px] gap-0.5 flex-shrink-0">
+        <div className="hidden lg:flex lg:flex-col lg:w-[220px] lg:h-[420px] xl:w-[240px] xl:h-[520px] gap-0.5 flex-shrink-0">
           {Array.from({ length: thumbSlots }).map((_, i) => {
             const photoIndex = i + 1;
             const isOverlayTile = showOverlay && i === thumbSlots - 1;
@@ -216,7 +216,7 @@ export default function ImageGallery({ images = [], title = '' }) {
 
       {/* Infinite carousel */}
       <div
-        className="relative overflow-hidden bg-foreground aspect-[4/3] lg:aspect-auto lg:flex-1 lg:h-[420px] cursor-pointer"
+        className="relative overflow-hidden bg-foreground aspect-[4/3] lg:aspect-auto lg:flex-1 lg:h-[420px] xl:h-[520px] cursor-pointer"
         onClick={() => openLightbox(displayIndex)}
       >
         <div

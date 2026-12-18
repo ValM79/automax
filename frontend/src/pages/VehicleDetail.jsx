@@ -286,7 +286,7 @@ export default function VehicleDetail() {
     <div className="min-h-screen bg-background">
       <Navbar />
 
-      <div className="max-w-5xl mx-auto px-4 py-6">
+      <div className="max-w-5xl xl:max-w-7xl mx-auto px-4 py-6">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-sm text-muted-foreground mb-5 flex-wrap">
           <Link to="/cars-for-sale" className="flex items-center gap-1 hover:text-foreground transition-colors">
@@ -351,12 +351,12 @@ export default function VehicleDetail() {
             </div>
 
             {/* Description */}
-            <div className="lg:order-4 lg:w-full">
+            <div className="lg:order-4 lg:w-full xl:max-w-4xl">
               <Description description={car.description || car.title} sellerName={car.fullName || car.sellerType || 'the seller'} />
             </div>
 
             {/* Notify me: an email alert for new ads like this one, at the bottom of the ad */}
-            <div className="lg:order-5 lg:w-full">
+            <div className="lg:order-5 lg:w-full xl:max-w-4xl">
               <NotifyMeBar ad={car} />
             </div>
 
@@ -384,7 +384,7 @@ export default function VehicleDetail() {
           </div>
 
         {/* Some information & Report Ad */}
-        <div className="max-w-5xl mx-auto px-4 pb-8">
+        <div className="max-w-5xl xl:max-w-7xl mx-auto px-4 pb-8">
           <hr className="border-border my-4" />
           <p className="text-xs text-muted-foreground leading-relaxed">
             Some information shown may come from third-party sources or be identified using AI. As a result, it may not always be accurate, complete, or up to date.{' '}
