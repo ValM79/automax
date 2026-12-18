@@ -1,11 +1,13 @@
-// One-off: give every EXISTING ad a card-sized photo copy (smart-cropped 800x600,
-// sharpened) like new ads now get at upload time. Run by hand:
+// One-off: give every EXISTING ad the extra photo copies new ads get at upload time:
+//   - card copy   (smart-cropped 800x600, sharpened)      -> ad.photoThumbs  (key <photo>_card.jpg)
+//   - gallery copy (uncropped, 1400px long edge, sharpened) -> ad.photoLarge   (key <photo>_lg.jpg)
+// Run by hand:
 //
 //   cd backend/scripts && npm install
 //   node backfill-card-thumbs.mjs            # DRY RUN: writes previews to ./thumb-preview, changes nothing in AWS
 //   node backfill-card-thumbs.mjs --apply    # uploads the copies to S3 and sets photoThumbs on each ad
 //
-// Safe to re-run: photos that already have a copy are skipped, and the ad update only
+// Safe to re-run: photos that already have a given copy are skipped, and the ad update only
 // succeeds if the ad's photo list has not changed since it was read.
 import { S3Client, GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
@@ -22,6 +24,7 @@ const BUCKET = 'automax-photos-620893829175-eu-west-1';
 const CDN = 'https://d2c6stukmp31m1.cloudfront.net/';
 const OUT = path.resolve('thumb-preview');
 const W = 800, H = 600;
+const LARGE_MAX = 1400;
 
 const s3 = new S3Client({ region: REGION });
 const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({ region: REGION }));
@@ -50,6 +53,18 @@ async function makeThumb(buf) {
     .toBuffer();
 }
 
+async function makeLarge(buf) {
+  const base = sharp(buf, { failOn: 'none' }).rotate();
+  const meta = await base.clone().toBuffer({ resolveWithObject: true });
+  const { width, height } = await sharp(meta.data).metadata();
+  if (Math.max(width, height) <= LARGE_MAX * 1.07) return null; // already small enough: no extra copy
+  return sharp(meta.data)
+    .resize(LARGE_MAX, LARGE_MAX, { fit: 'inside', withoutEnlargement: true, kernel: 'lanczos3' })
+    .sharpen({ sigma: 0.7, m1: 0.6, m2: 0.6 })
+    .jpeg({ quality: 84, mozjpeg: true })
+    .toBuffer();
+}
+
 const items = [];
 let startKey;
 do {
@@ -61,29 +76,47 @@ do {
 console.log(`${items.length} ads in ${TABLE}. Mode: ${APPLY ? 'APPLY (writes to S3 + DynamoDB)' : 'DRY RUN (local previews only)'}`);
 fs.mkdirSync(OUT, { recursive: true });
 
-let made = 0, skipped = 0, failed = 0, adsUpdated = 0;
+let made = 0, madeLarge = 0, skipped = 0, failed = 0, adsUpdated = 0;
+const put = (key, body) => s3.send(new PutObjectCommand({
+  Bucket: BUCKET, Key: key, Body: body, ContentType: 'image/jpeg',
+  CacheControl: 'public, max-age=31536000, immutable',
+}));
 for (const ad of items) {
   const photos = Array.isArray(ad.photos) ? ad.photos.filter((u) => typeof u === 'string') : [];
   if (photos.length === 0) continue;
   const thumbs = { ...(ad.photoThumbs || {}) };
+  const larges = { ...(ad.photoLarge || {}) };
   let changed = false;
   for (const url of photos) {
-    if (thumbs[url]) { skipped++; continue; }
     if (!url.startsWith(CDN + 'ads/')) { skipped++; continue; } // not one of ours
+    const needThumb = !thumbs[url];
+    // A photo that was too small for a gallery copy is recorded as "" so it is not retried forever.
+    const needLarge = larges[url] === undefined;
+    if (!needThumb && !needLarge) { skipped++; continue; }
     const key = url.slice(CDN.length);
-    const thumbKey = key.replace(/\.[^./]+$/, '') + '_card.jpg';
+    const stem = key.replace(/\.[^./]+$/, '');
     try {
-      const out = await makeThumb(await download(key));
-      fs.writeFileSync(path.join(OUT, `${ad.id.slice(0, 8)}_${path.basename(thumbKey)}`), out);
-      if (APPLY) {
-        await s3.send(new PutObjectCommand({
-          Bucket: BUCKET, Key: thumbKey, Body: out, ContentType: 'image/jpeg',
-          CacheControl: 'public, max-age=31536000, immutable',
-        }));
+      const buf = await download(key);
+      if (needThumb) {
+        const out = await makeThumb(buf);
+        fs.writeFileSync(path.join(OUT, `${ad.id.slice(0, 8)}_${path.basename(stem)}_card.jpg`), out);
+        if (APPLY) await put(stem + '_card.jpg', out);
+        thumbs[url] = CDN + stem + '_card.jpg';
+        made++;
+        changed = true;
       }
-      thumbs[url] = CDN + thumbKey;
-      changed = true;
-      made++;
+      if (needLarge) {
+        const out = await makeLarge(buf);
+        if (out) {
+          fs.writeFileSync(path.join(OUT, `${ad.id.slice(0, 8)}_${path.basename(stem)}_lg.jpg`), out);
+          if (APPLY) await put(stem + '_lg.jpg', out);
+          larges[url] = CDN + stem + '_lg.jpg';
+          madeLarge++;
+        } else {
+          larges[url] = '';
+        }
+        changed = true;
+      }
     } catch (err) {
       failed++;
       console.warn(`  FAILED ${key}: ${err.message}`);
@@ -94,9 +127,9 @@ for (const ad of items) {
       await ddb.send(new UpdateCommand({
         TableName: TABLE,
         Key: { id: ad.id },
-        UpdateExpression: 'SET photoThumbs = :t',
+        UpdateExpression: 'SET photoThumbs = :t, photoLarge = :l',
         ConditionExpression: 'attribute_exists(id) AND photos = :p',
-        ExpressionAttributeValues: { ':t': thumbs, ':p': ad.photos },
+        ExpressionAttributeValues: { ':t': thumbs, ':l': larges, ':p': ad.photos },
       }));
       adsUpdated++;
     } catch (err) {
@@ -104,7 +137,7 @@ for (const ad of items) {
       console.warn(`  could not update ad ${ad.id} (${err.name}) - it changed while running; re-run to retry`);
     }
   }
-  console.log(`${ad.id.slice(0, 8)}  ${String(ad.title || '').slice(0, 40).padEnd(40)}  photos ${photos.length}  new copies ${changed ? Object.keys(thumbs).length - Object.keys(ad.photoThumbs || {}).length : 0}`);
+  console.log(`${ad.id.slice(0, 8)}  ${String(ad.title || '').slice(0, 40).padEnd(40)}  photos ${photos.length}  ${changed ? 'updated' : 'already complete'}`);
 }
-console.log(`\nDone. copies made: ${made}, skipped: ${skipped}, failed: ${failed}${APPLY ? `, ads updated: ${adsUpdated}` : ' (dry run - nothing written to AWS)'}`);
+console.log(`\nDone. card copies: ${made}, gallery copies: ${madeLarge}, skipped: ${skipped}, failed: ${failed}${APPLY ? `, ads updated: ${adsUpdated}` : ' (dry run - nothing written to AWS)'}`);
 console.log(`Previews saved in ${OUT}`);

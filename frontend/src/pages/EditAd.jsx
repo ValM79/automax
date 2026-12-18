@@ -49,6 +49,7 @@ export default function EditAd() {
   const [form, setForm] = useState({});
   const [existingPhotos, setExistingPhotos] = useState([]);
   const [existingThumbs, setExistingThumbs] = useState({});
+  const [existingLarge, setExistingLarge] = useState({});
   const [newPhotos, setNewPhotos] = useState([]);
   const [dragOver, setDragOver] = useState(false);
   const [viewerIndex, setViewerIndex] = useState(null);
@@ -134,6 +135,7 @@ export default function EditAd() {
         });
         setExistingPhotos(ad.photos || []);
         setExistingThumbs(ad.photoThumbs || {});
+        setExistingLarge(ad.photoLarge || {});
       } catch {
         setError('Could not load this ad.');
       } finally {
@@ -212,7 +214,7 @@ export default function EditAd() {
   };
 
   const uploadNewPhotos = async () => {
-    if (newPhotos.length === 0) return { urls: [], thumbs: {} };
+    if (newPhotos.length === 0) return { urls: [], thumbs: {}, larges: {} };
     return uploadPhotosWithThumbs(newPhotos);
   };
 
@@ -241,12 +243,15 @@ export default function EditAd() {
     if (!validateForm()) return;
     setSaving(true);
     try {
-      const { urls: uploadedNew, thumbs: uploadedThumbs } = await uploadNewPhotos();
+      const { urls: uploadedNew, thumbs: uploadedThumbs, larges: uploadedLarges } = await uploadNewPhotos();
       const allPhotos = [...existingPhotos, ...uploadedNew];
       // Card copies follow the photos: keep the ones still in use, add the new ones.
       const allThumbs = {};
       const knownThumbs = { ...existingThumbs, ...uploadedThumbs };
       allPhotos.forEach((url) => { if (knownThumbs[url]) allThumbs[url] = knownThumbs[url]; });
+      const allLarge = {};
+      const knownLarge = { ...existingLarge, ...uploadedLarges };
+      allPhotos.forEach((url) => { if (knownLarge[url]) allLarge[url] = knownLarge[url]; });
       await api.entities.UserAd.update(id, {
         title: form.title,
         description: form.description,
@@ -287,7 +292,8 @@ export default function EditAd() {
         businessAddress: form.isTrader ? form.businessAddress.trim() : '',
         vatNumber: form.isTrader ? form.vatNumber.trim() : '',
         photos: allPhotos,
-        photoThumbs: allThumbs
+        photoThumbs: allThumbs,
+        photoLarge: allLarge
       });
       navigate('/my-ads');
     } catch (e) {
