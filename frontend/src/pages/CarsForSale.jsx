@@ -14,6 +14,7 @@ import Pagination from '../components/automarket/Pagination';
 import PullToRefresh from '../components/automarket/PullToRefresh';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { useUserAds, userAdToListingItem } from '../hooks/useUserAds';
+import { cardThumbFor } from '@/lib/photoUpload';
 
 const ITEMS_PER_PAGE = 12;
 
@@ -123,6 +124,7 @@ export default function CarsForSale() {
     photos: ad.photos ? ad.photos.length : 1,
     images: ad.photos || [],
     image: (ad.photos && ad.photos.length > 0) ? ad.photos[0] : null,
+    thumb: cardThumbFor(ad),
     trusted: false,
     currency: ad.currency || '€',
     fullName: ad.fullName,

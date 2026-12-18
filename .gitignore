@@ -12,3 +12,5 @@ backend/lambda/node_modules/
 
 *.log
 frontend/public/sitemap.xml
+
+backend/scripts/node_modules/

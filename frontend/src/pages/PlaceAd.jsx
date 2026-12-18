@@ -14,7 +14,7 @@ import { FREE_LISTINGS, FREE_PACKAGE } from '@/lib/freeListings';
 import { api } from '@/api/apiClient';
 import { useAuth } from '@/lib/AuthContext';
 import keywordToCategory from '@/lib/keywordToCategory';
-import { uploadPhotos } from '@/lib/photoUpload';
+import { uploadPhotosWithThumbs } from '@/lib/photoUpload';
 import { modelsByMake } from '@/components/automarket/modelsData';
 import OtherSelect from '../components/automarket/OtherSelect';
 import MobileSelect from '../components/automarket/MobileSelect';
@@ -1241,7 +1241,7 @@ export default function PlaceAd() {
                 setCheckoutLoading(true);
                 try {
                   // Upload photos to permanent storage before redirect
-                  const uploadedPhotoUrls = photos.length > 0 ? await uploadPhotos(photos) : [];
+                  const { urls: uploadedPhotoUrls, thumbs: uploadedPhotoThumbs } = photos.length > 0 ? await uploadPhotosWithThumbs(photos) : { urls: [], thumbs: {} };
 
                   // Create the ad as 'pending' — the Stripe webhook activates it
                   // only after a signature-verified checkout.session.completed event.
@@ -1287,6 +1287,7 @@ export default function PlaceAd() {
                     businessAddress: isTraderAd ? form.businessAddress.trim() : '',
                     vatNumber: isTraderAd ? form.vatNumber.trim() : '',
                     photos: uploadedPhotoUrls,
+                    photoThumbs: uploadedPhotoThumbs,
                     status: 'pending'
                   };
                   // Reuse an existing pending ad with the same title instead of

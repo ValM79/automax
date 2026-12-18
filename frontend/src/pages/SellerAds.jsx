@@ -22,6 +22,7 @@ import { openingStatus } from '@/lib/openingStatus';
 import DealerReviews from '../components/automarket/DealerReviews';
 import { useFavorites } from '../hooks/useFavorites';
 import { api } from '@/api/apiClient';
+import { cardThumbFor } from '@/lib/photoUpload';
 import ModelTypeSelector, { trimsFor } from '../components/automarket/ModelTypeSelector';
 
 // every make / model / model types row has its own id, so removing a row keeps the other rows as they are
@@ -172,6 +173,7 @@ export default function SellerAds() {
             year: ad.vehicleYear,
             engine: ad.vehicleFuel,
             image: (ad.photos && ad.photos[0]) || null,
+            thumb: cardThumbFor(ad),
             images: ad.photos || [],
             photos: ad.photos ? ad.photos.length : 1,
             sellerType: sellerTypeOf(ad),
