@@ -3,6 +3,7 @@ import BackButton from '../components/automarket/BackButton';
 import { Link } from 'react-router-dom';
 import { Search, ChevronDown, ArrowLeft } from 'lucide-react';
 import ListingCard from '../components/automarket/ListingCard';
+import ListingsLoading from '../components/automarket/ListingsLoading';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
 import FiltersSidebar from '../components/automarket/FiltersSidebar';
@@ -90,9 +91,10 @@ export default function VintageBikes() {
           </aside>
           <div className="flex-1 min-w-0 min-h-[calc(100vh+4rem)]">
             <div className="flex items-center justify-between mb-4">
-              <p className="text-sm text-muted-foreground"><span className="font-semibold text-foreground">{allFiltered.length.toLocaleString()}</span> ads for Vintage Bikes in Ireland</p>
+              <p className="text-sm text-muted-foreground">{userAds.loading && allFiltered.length === 0 ? <span className="font-semibold text-foreground">Loading</span> : <span className="font-semibold text-foreground">{allFiltered.length.toLocaleString()}</span>} ads for Vintage Bikes in Ireland</p>
 
             </div>
+            {userAds.loading && allFiltered.length === 0 && <ListingsLoading />}
             <div className="flex flex-col gap-4">
               {filtered.map((item) =>
               <ListingCard key={item.id} item={item} saved={isFavorite(item.id)} onToggleSave={() => toggleFavorite(item)} viewMode="list" />

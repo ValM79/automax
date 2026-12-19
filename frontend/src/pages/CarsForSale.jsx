@@ -7,6 +7,7 @@ import { getSavedSearches, removeSavedSearch } from '@/lib/savedSearches';
 import PromoBanner from '../components/automarket/PromoBanner';
 import { Search, ChevronDown, ArrowLeft, SlidersHorizontal, X } from 'lucide-react';
 import ListingCard from '../components/automarket/ListingCard';
+import ListingsLoading from '../components/automarket/ListingsLoading';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
 import FiltersSidebar from '../components/automarket/FiltersSidebar';
@@ -418,11 +419,13 @@ export default function CarsForSale() {
           <div className="flex-1 min-w-0 min-h-[calc(100vh+4rem)]">
             <div className="flex items-center justify-between mb-4">
               <p className="text-sm text-muted-foreground">
-                <span className="font-semibold text-foreground">{allFiltered.length.toLocaleString()}</span> cars in Ireland
+                {userAds.loading && allFiltered.length === 0 ? <span className="font-semibold text-foreground">Loading</span> : <span className="font-semibold text-foreground">{allFiltered.length.toLocaleString()}</span>} cars in Ireland
               </p>
             </div>
 
-            {allFiltered.length === 0 ? (
+            {userAds.loading && allFiltered.length === 0 ? (
+              <ListingsLoading />
+            ) : allFiltered.length === 0 ? (
               <div className="text-center py-20 text-muted-foreground">
                 <p className="text-lg font-medium">No cars found</p>
                 <p className="text-sm mt-1">Try adjusting your search or filters</p>

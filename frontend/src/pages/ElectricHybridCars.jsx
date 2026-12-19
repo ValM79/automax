@@ -6,6 +6,7 @@ import { useFavorites } from '../hooks/useFavorites';
 import PromoBanner from '../components/automarket/PromoBanner';
 import { Search, ArrowLeft } from 'lucide-react';
 import ListingCard from '../components/automarket/ListingCard';
+import ListingsLoading from '../components/automarket/ListingsLoading';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
 import FiltersSidebar from '../components/automarket/FiltersSidebar';
@@ -369,11 +370,12 @@ export default function ElectricHybridCars() {
           <div className="flex-1 min-w-0 min-h-[calc(100vh+4rem)]">
             <div className="flex items-center justify-between mb-4">
               <p className="text-sm text-muted-foreground">
-                <span className="font-semibold text-foreground">{allFiltered.length.toLocaleString()}</span> cars in Ireland
+                {userAds.loading && allFiltered.length === 0 ? <span className="font-semibold text-foreground">Loading</span> : <span className="font-semibold text-foreground">{allFiltered.length.toLocaleString()}</span>} cars in Ireland
               </p>
             </div>
 
-            {allFiltered.length === 0 && (
+            {userAds.loading && allFiltered.length === 0 && <ListingsLoading />}
+            {!userAds.loading && allFiltered.length === 0 && (
               <p className="text-sm text-muted-foreground py-8 text-center">No listings found. Try adjusting your search or filters.</p>
             )}
 

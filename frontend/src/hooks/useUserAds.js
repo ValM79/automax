@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { sellerTypeOf } from '@/lib/accountType';
 import { api } from '@/api/apiClient';
 import { cardThumbFor } from '@/lib/photoUpload';
@@ -21,6 +21,7 @@ export function normalizeForMatch(value) {
 
 export function useUserAdsByMake(make) {
   const [userAds, setUserAds] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!make) return;
@@ -39,11 +40,13 @@ export function useUserAdsByMake(make) {
           return titleMatch || makeMatch || modelMatch;
         });
         setUserAds(matched);
+        setLoading(false);
       })
-      .catch(() => setUserAds([]));
+      .catch(() => { setUserAds([]); setLoading(false); });
   }, [make]);
 
-  return userAds;
+  // `loading` is true until the first answer arrives (pages show a loading line instead of "0 cars").
+  return useMemo(() => { const list = [...userAds]; list.loading = loading; return list; }, [userAds, loading]);
 }
 
 /**
@@ -51,29 +54,50 @@ export function useUserAdsByMake(make) {
  * sorted by newest first (to appear at the top of category pages).
  * Respects listingDays — ads older than their paid duration are excluded.
  */
+// The last full answer from the server, kept in memory so going back to a category page shows its ads at once
+// (they are still refreshed in the background). null until the first answer arrives.
+let activeAdsCache = null;
+
+function adsForSubsections(ads, subsections) {
+  const now = Date.now();
+  return ads.filter(ad => {
+    if (!subsections.includes(ad.subsection)) return false;
+    // Check if listing has expired based on listingDays and created_date
+    if (ad.listingDays && ad.created_date) {
+      const createdAt = new Date(ad.created_date).getTime();
+      const expiresAt = createdAt + ad.listingDays * 24 * 60 * 60 * 1000;
+      if (now > expiresAt) return false;
+    }
+    return true;
+  });
+}
+
+/**
+ * Returns an array of ads. The array also has a `loading` property: true until the first answer from the
+ * server arrives, so pages can show a loading state instead of "No ... found".
+ */
 export function useUserAds(subsections, refetchKey = 0) {
-  const [userAds, setUserAds] = useState([]);
+  const key = subsections.join(',');
+  const [state, setState] = useState(() => (
+    activeAdsCache ? { ads: adsForSubsections(activeAdsCache, subsections), loading: false } : { ads: [], loading: true }
+  ));
 
   useEffect(() => {
+    let alive = true;
     api.entities.UserAd.filter({ status: 'active' }, '-created_date', 3000000)
       .then(ads => {
-        const now = Date.now();
-        const filtered = ads.filter(ad => {
-          if (!subsections.includes(ad.subsection)) return false;
-          // Check if listing has expired based on listingDays and created_date
-          if (ad.listingDays && ad.created_date) {
-            const createdAt = new Date(ad.created_date).getTime();
-            const expiresAt = createdAt + ad.listingDays * 24 * 60 * 60 * 1000;
-            if (now > expiresAt) return false;
-          }
-          return true;
-        });
-        setUserAds(filtered);
+        activeAdsCache = ads;
+        if (alive) setState({ ads: adsForSubsections(ads, subsections), loading: false });
       })
-      .catch(() => setUserAds([]));
-  }, [subsections.join(','), refetchKey]);
+      .catch(() => { if (alive) setState((prev) => ({ ads: prev.ads, loading: false })); });
+    return () => { alive = false; };
+  }, [key, refetchKey]);
 
-  return userAds;
+  return useMemo(() => {
+    const list = [...state.ads];
+    list.loading = state.loading;
+    return list;
+  }, [state]);
 }
 
 /**
