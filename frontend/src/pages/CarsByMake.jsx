@@ -3,6 +3,7 @@ import BackButton from '../components/automarket/BackButton';
 import { Link, useParams } from 'react-router-dom';
 import { useFavorites } from '../hooks/useFavorites';
 import { useUserAdsByMake, userAdToListingItem } from '../hooks/useUserAds';
+import ListingsLoading from '../components/automarket/ListingsLoading';
 import { Search, ChevronDown, ArrowLeft } from 'lucide-react';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
@@ -120,11 +121,12 @@ export default function CarsByMake() {
           <div className="flex-1 min-w-0 min-h-[calc(100vh+4rem)]">
             <div className="flex items-center justify-between mb-4">
               <p className="text-sm text-muted-foreground">
-                <span className="font-semibold text-foreground">{allFiltered.length.toLocaleString()}</span> {makeDisplay} cars in Ireland
+                {rawUserAds.loading && allFiltered.length === 0 ? <span className="font-semibold text-foreground">Loading</span> : <span className="font-semibold text-foreground">{allFiltered.length.toLocaleString()}</span>} {makeDisplay} cars in Ireland
               </p>
 
             </div>
 
+            {rawUserAds.loading && allFiltered.length === 0 && <ListingsLoading />}
             <div className="flex flex-col gap-4">
               {filtered.map(({ monthly: _monthly, sellerRating: _sr, trusted: _t, sellerType: _st, ...car }) => (
                 <ListingCard

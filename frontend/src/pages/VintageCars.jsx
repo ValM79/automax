@@ -3,6 +3,7 @@ import BackButton from '../components/automarket/BackButton';
 import { Link } from 'react-router-dom';
 import { Search, ChevronDown, ArrowLeft } from 'lucide-react';
 import ListingCard from '../components/automarket/ListingCard';
+import ListingsLoading from '../components/automarket/ListingsLoading';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
 import FiltersSidebar from '../components/automarket/FiltersSidebar';
@@ -103,7 +104,7 @@ export default function VintageCars() {
             {/* Sort bar */}
             <div className="flex items-center justify-between mb-4">
               <p className="text-sm text-muted-foreground">
-                <span className="font-semibold text-foreground">{allFiltered.length.toLocaleString()}</span> ads for Vintage Cars in Ireland
+                {userAds.loading && allFiltered.length === 0 ? <span className="font-semibold text-foreground">Loading</span> : <span className="font-semibold text-foreground">{allFiltered.length.toLocaleString()}</span>} ads for Vintage Cars in Ireland
               </p>
 
             </div>
@@ -118,7 +119,8 @@ export default function VintageCars() {
                 viewMode="list" />
 
               )}
-              {filtered.length === 0 &&
+              {userAds.loading && filtered.length === 0 && <ListingsLoading />}
+              {!userAds.loading && filtered.length === 0 &&
               <div className="text-center py-16 text-muted-foreground">
                   <p className="text-lg font-medium">No vintage cars found</p>
                   <p className="text-sm mt-1">Try adjusting your search or filters</p>

@@ -8,6 +8,7 @@ import Pagination from '../components/automarket/Pagination';
 
 const ITEMS_PER_PAGE = 12;
 import ListingCard from '../components/automarket/ListingCard';
+import ListingsLoading from '../components/automarket/ListingsLoading';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
 import FiltersSidebar from '../components/automarket/FiltersSidebar';
@@ -111,13 +112,14 @@ export default function Commercials() {
             {/* Results bar */}
             <div className="flex items-center justify-between mb-4">
               <p className="text-sm text-muted-foreground">
-                <span className="font-semibold text-foreground">{allFiltered.length.toLocaleString()}</span> ads for <span className="font-semibold text-foreground">Commercials in Ireland</span>
+                {userAds.loading && allFiltered.length === 0 ? <span className="font-semibold text-foreground">Loading</span> : <span className="font-semibold text-foreground">{allFiltered.length.toLocaleString()}</span>} ads for <span className="font-semibold text-foreground">Commercials in Ireland</span>
               </p>
 
             </div>
 
             <div className="flex flex-col gap-4">
-              {filtered.length === 0 && <div className="text-center py-16 text-muted-foreground"><p className="text-lg font-medium">No commercials found</p><p className="text-sm mt-1">Try adjusting your search or filters</p></div>}
+              {userAds.loading && filtered.length === 0 && <ListingsLoading />}
+              {!userAds.loading && filtered.length === 0 && <div className="text-center py-16 text-muted-foreground"><p className="text-lg font-medium">No commercials found</p><p className="text-sm mt-1">Try adjusting your search or filters</p></div>}
               {filtered.map((listing) =>
               <ListingCard
                 key={listing.id}
