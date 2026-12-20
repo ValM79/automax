@@ -8,6 +8,7 @@ import PromoBanner from '../components/automarket/PromoBanner';
 import { Search, ChevronDown, ArrowLeft, SlidersHorizontal, X } from 'lucide-react';
 import ListingCard from '../components/automarket/ListingCard';
 import ListingsLoading from '../components/automarket/ListingsLoading';
+import EmptyListings from '../components/automarket/EmptyListings';
 import { useListingPage } from '@/lib/listingPosition';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
@@ -427,10 +428,7 @@ export default function CarsForSale() {
             {userAds.loading && allFiltered.length === 0 ? (
               <ListingsLoading />
             ) : allFiltered.length === 0 ? (
-              <div className="text-center py-20 text-muted-foreground">
-                <p className="text-lg font-medium">No cars found</p>
-                <p className="text-sm mt-1">Try adjusting your search or filters</p>
-              </div>
+              <EmptyListings label="cars" hasAny={allListings.length > 0} />
             ) : (
             <div className="flex flex-col gap-4">
               {paginated.map(({ monthly: _monthly, sellerRating: _sr, trusted: _t, sellerType: _st, ...car }) => {

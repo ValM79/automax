@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Search, ChevronDown, ArrowLeft } from 'lucide-react';
 import ListingCard from '../components/automarket/ListingCard';
 import ListingsLoading from '../components/automarket/ListingsLoading';
+import EmptyListings from '../components/automarket/EmptyListings';
 import { useListingPage } from '@/lib/listingPosition';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
@@ -121,12 +122,7 @@ export default function VintageCars() {
 
               )}
               {userAds.loading && filtered.length === 0 && <ListingsLoading />}
-              {!userAds.loading && filtered.length === 0 &&
-              <div className="text-center py-16 text-muted-foreground">
-                  <p className="text-lg font-medium">No vintage cars found</p>
-                  <p className="text-sm mt-1">Try adjusting your search or filters</p>
-                </div>
-              }
+              {!userAds.loading && allFiltered.length === 0 && <EmptyListings label="vintage cars" hasAny={allListings.length > 0} />}
             </div>
             <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
           </div>

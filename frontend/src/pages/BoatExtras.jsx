@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Search, ChevronDown, ArrowLeft } from 'lucide-react';
 import ListingCard from '../components/automarket/ListingCard';
 import ListingsLoading from '../components/automarket/ListingsLoading';
+import EmptyListings from '../components/automarket/EmptyListings';
 import { useListingPage } from '@/lib/listingPosition';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
@@ -92,6 +93,7 @@ export default function BoatExtras() {
 
             </div>
             {userAds.loading && allFiltered.length === 0 && <ListingsLoading />}
+            {!userAds.loading && allFiltered.length === 0 && <EmptyListings label="boat extras" hasAny={allListings.length > 0} />}
             <div className="flex flex-col gap-4">
               {filtered.map((item) =>
               <ListingCard key={item.id} item={item} saved={isFavorite(item.id)} onToggleSave={() => toggleFavorite(item)} viewMode="list" />
