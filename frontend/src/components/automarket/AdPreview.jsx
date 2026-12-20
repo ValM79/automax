@@ -1,4 +1,5 @@
 import React from 'react';
+import { listingLengthText } from '@/lib/freeListings';
 import { X, MapPin, Phone, Mail, Tag, Car, Fuel, Settings, Calendar, Palette, DoorOpen } from 'lucide-react';
 
 export default function AdPreview({ form, photos, selectedPackage, onClose, onBack }) {
@@ -132,7 +133,7 @@ export default function AdPreview({ form, photos, selectedPackage, onClose, onBa
           <div className="border border-primary/20 rounded-xl p-4 flex items-center justify-between bg-[hsl(var(--background))]">
               <div>
                 <p className="text-sm font-semibold text-foreground">{selectedPackage.name} Package</p>
-                <p className="text-xs text-muted-foreground">{selectedPackage.listingDays} day listing · up to {selectedPackage.maxPhotos} photos</p>
+                <p className="text-xs text-muted-foreground">{listingLengthText(selectedPackage.listingDays)} · up to {selectedPackage.maxPhotos} photos</p>
               </div>
               <span className="text-xl font-bold text-[hsl(var(--foreground))]">{selectedPackage.price}</span>
             </div>

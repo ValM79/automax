@@ -1,4 +1,5 @@
 import { getSecrets, sanitize } from './common.mjs';
+import { hasNoEnd } from './freeListing.mjs';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -15,22 +16,23 @@ export async function sendAdLiveEmail({ to, ad, packageName, listingDays, amount
     if (!to) return false;
     const title = sanitize(ad?.title, 120) || 'your ad';
     const name = sanitize(ad?.fullName, 60) || 'there';
-    const liveUntil = formatDate(new Date(new Date(paidAt).getTime() + listingDays * DAY_MS));
+    const noEnd = hasNoEnd(listingDays);
+    const liveUntil = noEnd ? null : formatDate(new Date(new Date(paidAt).getTime() + listingDays * DAY_MS));
     const origin = process.env.APP_ORIGIN || 'https://automax.ie';
 
     const lines = [
       `Hi ${name},`,
       '',
       renewal
-        ? 'Your ad has been uploaded again and is live with a fresh countdown.'
+        ? (hasNoEnd(listingDays) ? 'Your ad has been uploaded again and is live.' : 'Your ad has been uploaded again and is live with a fresh countdown.')
         : free
           ? 'Your ad is now live on AutoMax, free during our launch offer.'
           : 'Thank you for your payment. Your ad is now live on AutoMax.',
       '',
       `Ad: ${title}`,
-      `Package: ${packageName} (${listingDays} days)`,
+      noEnd ? `Package: ${packageName} (no time limit)` : `Package: ${packageName} (${listingDays} days)`,
       ...(amountCents ? [`Amount paid: €${(amountCents / 100).toFixed(2)}`] : []),
-      `Live until: ${liveUntil}`,
+      noEnd ? 'Your ad stays live until you mark it as sold or remove it.' : `Live until: ${liveUntil}`,
       '',
       `Manage your ads: ${origin}/my-ads`,
       ...(free ? [] : [`Payment records and receipts: ${origin}/payment-history`]),
