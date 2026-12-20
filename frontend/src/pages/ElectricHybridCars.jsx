@@ -7,6 +7,7 @@ import PromoBanner from '../components/automarket/PromoBanner';
 import { Search, ArrowLeft } from 'lucide-react';
 import ListingCard from '../components/automarket/ListingCard';
 import ListingsLoading from '../components/automarket/ListingsLoading';
+import EmptyListings from '../components/automarket/EmptyListings';
 import { useListingPage } from '@/lib/listingPosition';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
@@ -377,7 +378,7 @@ export default function ElectricHybridCars() {
 
             {userAds.loading && allFiltered.length === 0 && <ListingsLoading />}
             {!userAds.loading && allFiltered.length === 0 && (
-              <p className="text-sm text-muted-foreground py-8 text-center">No listings found. Try adjusting your search or filters.</p>
+              <EmptyListings label="electric & hybrid cars" hasAny={allListings.length > 0} />
             )}
 
             <div className="flex flex-col gap-4">

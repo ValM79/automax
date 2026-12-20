@@ -357,7 +357,7 @@ export default function SellerAds() {
             </div>
           </div>
           {ads.length === 0
-            ? <p className="text-muted-foreground text-center py-20">No ads found from this seller.</p>
+            ? <p className="text-muted-foreground text-center py-20">This seller has no live ads at the moment. Check back soon.</p>
             : adList(ads)}
         </div>
         <Footer />

@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useFavorites } from '../hooks/useFavorites';
 import { useUserAdsByMake, userAdToListingItem } from '../hooks/useUserAds';
 import ListingsLoading from '../components/automarket/ListingsLoading';
+import EmptyListings from '../components/automarket/EmptyListings';
 import { useListingPage } from '@/lib/listingPosition';
 import { Search, ChevronDown, ArrowLeft } from 'lucide-react';
 import Navbar from '../components/automarket/Navbar';
@@ -128,6 +129,7 @@ export default function CarsByMake() {
             </div>
 
             {rawUserAds.loading && allFiltered.length === 0 && <ListingsLoading />}
+            {!rawUserAds.loading && allFiltered.length === 0 && <EmptyListings label={`${makeDisplay} cars`} hasAny={listings.length > 0} />}
             <div className="flex flex-col gap-4">
               {filtered.map(({ monthly: _monthly, sellerRating: _sr, trusted: _t, sellerType: _st, ...car }) => (
                 <ListingCard
