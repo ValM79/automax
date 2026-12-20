@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useFavorites } from '../hooks/useFavorites';
 import { useUserAdsByMake, userAdToListingItem } from '../hooks/useUserAds';
 import ListingsLoading from '../components/automarket/ListingsLoading';
+import { useListingPage } from '@/lib/listingPosition';
 import { Search, ChevronDown, ArrowLeft } from 'lucide-react';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
@@ -21,7 +22,7 @@ export default function CarsByMake() {
   const { make } = useParams();
   const [search, setSearch] = useState('');
   const [activeFilters, setActiveFilters] = useState({});
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useListingPage(JSON.stringify([activeFilters, search])); // remembers the page when an ad is opened
 
   const parsePrice = (str) => str ? parseInt(str.replace(/[€,]/g, ''), 10) : null;
 

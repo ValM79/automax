@@ -3,6 +3,7 @@ import { formatLocation } from '@/lib/formatLocation';
 import { Camera, ShieldCheck } from 'lucide-react';
 import SaveHeart from './SaveHeart';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { rememberListingPosition } from '@/lib/listingPosition';
 
 const STATUS_BADGE_STYLES = {
   'Newly Listed': 'bg-blue-100 text-blue-700 border-blue-200',
@@ -29,6 +30,7 @@ export default function ListingCard({ item, saved, onToggleSave, viewMode = 'lis
   }, [saved]);
 
   const handleCardClick = () => {
+    rememberListingPosition();
     // `from` lets the ad page's "Back to listings" return to the page this card was clicked on.
     navigate(`/vehicle/${item.id}`, { state: { car: item, from: location.pathname + location.search } });
   };

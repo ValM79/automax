@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { Search, ChevronDown, ArrowLeft } from 'lucide-react';
 import ListingCard from '../components/automarket/ListingCard';
 import ListingsLoading from '../components/automarket/ListingsLoading';
+import { useListingPage } from '@/lib/listingPosition';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
 import SimpleFiltersSidebar from '../components/automarket/SimpleFiltersSidebar';
@@ -24,8 +25,8 @@ const listings = [];
 export default function CarParts() {
   const [search, setSearch] = useState('');
   const { isFavorite, toggleFavorite } = useFavorites();
-  const [currentPage, setCurrentPage] = useState(1);
   const [activeFilters, setActiveFilters] = useState({});
+  const [currentPage, setCurrentPage] = useListingPage(JSON.stringify([activeFilters, search])); // remembers the page when an ad is opened
   const userAds = useUserAds(['Car Parts']);
 
   // the item shown on the card (the same one is what gets saved)

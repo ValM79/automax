@@ -8,6 +8,7 @@ import PromoBanner from '../components/automarket/PromoBanner';
 import { Search, ChevronDown, ArrowLeft, SlidersHorizontal, X } from 'lucide-react';
 import ListingCard from '../components/automarket/ListingCard';
 import ListingsLoading from '../components/automarket/ListingsLoading';
+import { useListingPage } from '@/lib/listingPosition';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
 import FiltersSidebar from '../components/automarket/FiltersSidebar';
@@ -68,7 +69,7 @@ export default function CarsForSale() {
   const location = useLocation();
   const [search, setSearch] = useState('');
   const [activeFilters, setActiveFilters] = useState({ vehicles: [] });
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useListingPage(JSON.stringify([activeFilters, search])); // remembers the page when an ad is opened
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [refetchKey, setRefetchKey] = useState(0);
 
