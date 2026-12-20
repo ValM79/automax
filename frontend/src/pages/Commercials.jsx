@@ -9,6 +9,7 @@ import Pagination from '../components/automarket/Pagination';
 const ITEMS_PER_PAGE = 12;
 import ListingCard from '../components/automarket/ListingCard';
 import ListingsLoading from '../components/automarket/ListingsLoading';
+import { useListingPage } from '@/lib/listingPosition';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
 import FiltersSidebar from '../components/automarket/FiltersSidebar';
@@ -23,7 +24,7 @@ export default function Commercials() {
   const [search, setSearch] = useState('');
   const [activeFilters, setActiveFilters] = useState({});
   const { isFavorite, toggleFavorite } = useFavorites();
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useListingPage(JSON.stringify([activeFilters, search])); // remembers the page when an ad is opened
   const userAds = useUserAds(['Commercials']);
 
   // the item shown on the card (the same one is what gets saved)
