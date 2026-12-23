@@ -318,6 +318,17 @@ const auth = {
     return sessionStorage.getItem('post_login_redirect') || '/';
   },
 
+  /**
+   * Sends a signed-out visitor to the sign-in page and brings them back to `nextPath` afterwards (My Ads, Payment History,
+   * Renew Ad and Report Ad call this). It was missing until 2026-12-23, which left those pages blank for signed-out visitors
+   * (Apple rejected iPhone build 129 for it). replace() keeps the page that triggered it out of the history, like
+   * AuthContext.navigateToLogin does.
+   */
+  redirectToLogin(nextPath) {
+    const next = nextPath || window.location.pathname + window.location.search;
+    window.location.replace(`/login?next=${encodeURIComponent(next)}`);
+  },
+
   logout(redirectUrl) {
     clearSession();
     if (redirectUrl) window.location.href = redirectUrl;
