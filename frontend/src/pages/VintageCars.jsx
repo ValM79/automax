@@ -15,6 +15,7 @@ import { useUserAds, userAdToListingItem } from '../hooks/useUserAds';
 import { useFavorites } from '../hooks/useFavorites';
 import PullToRefresh from '../components/automarket/PullToRefresh';
 import { queryClientInstance } from '@/lib/query-client';
+import { inCounty } from '@/lib/inCounty';
 
 const ITEMS_PER_PAGE = 12;
 
@@ -34,7 +35,7 @@ export default function VintageCars() {
   const allFiltered = allListings.filter((item) => {
     if (search && !item.title.toLowerCase().includes(search.toLowerCase()) && !(item.location || '').toLowerCase().includes(search.toLowerCase())) return false;
     const { yearFrom, yearTo, priceFrom, priceTo, county } = activeFilters;
-    if (county && county !== 'All Ireland' && !(item.location || '').toLowerCase().includes(county.replace('Co. ', '').toLowerCase())) return false;
+    if (county && county !== 'All Ireland' && !inCounty(item.location, county)) return false;
     const itemPrice = parsePrice(typeof item.price === 'string' ? item.price : String(item.price || ''));
     if (priceFrom && itemPrice && itemPrice < parsePrice(priceFrom)) return false;
     if (priceTo && itemPrice && itemPrice > parsePrice(priceTo)) return false;

@@ -14,6 +14,7 @@ import ListingCard from '../components/automarket/ListingCard';
 import Pagination from '../components/automarket/Pagination';
 import MobileCategoryFilters from '../components/automarket/MobileCategoryFilters';
 import { MAKES } from '../components/automarket/CarListings';
+import { inCounty } from '@/lib/inCounty';
 
 const ITEMS_PER_PAGE = 12;
 
@@ -50,10 +51,7 @@ export default function CarsByMake() {
     if (yearTo && c.year > parseInt(yearTo)) return false;
     if (priceFrom && c.price < parsePrice(priceFrom)) return false;
     if (priceTo && c.price > parsePrice(priceTo)) return false;
-    if (county && county !== 'All Ireland') {
-      const loc = (c.location || '').toLowerCase();
-      if (!loc.includes(county.replace('Co. ', '').toLowerCase())) return false;
-    }
+    if (county && county !== 'All Ireland' && !inCounty(c.location, county)) return false;
     if (sellerTypes && sellerTypes.length > 0) {
       const st = (c.sellerType || '').toLowerCase();
       const sellerMatch = sellerTypes.some(s => {

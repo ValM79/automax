@@ -127,7 +127,7 @@ export default function EditAd() {
           fullName: ad.fullName || '',
           email: ad.email || '',
           phone: ad.phone || '',
-          county: ad.county || 'Dublin',
+          county: ad.county || '',
           area: ad.area || '',
           location: ad.location || '',
           isTrader: ad.isTrader || false,
@@ -230,7 +230,8 @@ export default function EditAd() {
     if (user?.seller_type !== 'dealer' && !form.fullName?.trim()) errors.fullName = 'Full name is required';
     if (!form.email?.trim()) errors.email = 'Email is required';
     if (!form.phone?.trim()) errors.phone = 'Phone is required';
-    if (!form.county || form.county === '__other__') errors.county = 'Location is required';
+    if (!form.county?.trim() || form.county === '__other__') errors.county = 'Location is required';
+    if (!form.area?.trim() || form.area === '__other__') errors.area = 'Area is required';
     if (form.isTrader && !form.businessName?.trim()) errors.businessName = 'Business name is required for trader ads';
     setFormErrors(errors);
     if (Object.keys(errors).length > 0) {
@@ -259,16 +260,17 @@ export default function EditAd() {
       const allSizes = {};
       const knownSizes = { ...existingSizes, ...uploadedSizes };
       allPhotos.forEach((url) => { if (knownSizes[url]) allSizes[url] = knownSizes[url]; });
-      const area = form.area === '__other__' ? '' : form.area || '';
+      const county = form.county.trim();
+      const area = form.area.trim();
       await api.entities.UserAd.update(id, {
         title: form.title,
         description: form.description,
         price: form.price,
         currency: form.currency,
         subsection: user?.seller_type === 'dealership' ? 'Dealership Cars' : form.subsection,
-        county: form.county,
+        county,
         area,
-        location: area ? `${area}, ${form.county}` : form.county,
+        location: `${area}, ${county}`,
         mileage: form.mileage ? `${form.mileage} ${form.mileageUnit}` : '',
         vehicleMake: form.vehicleMake === '__other__' ? '' : form.vehicleMake,
         vehicleModel: form.vehicleModel === '__other__' ? '' : form.vehicleModel,
@@ -729,15 +731,16 @@ export default function EditAd() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div id="field-county">
-                  <label className="block text-sm font-medium text-foreground mb-1.5">Location</label>
+                  <label className="block text-sm font-medium text-foreground mb-1.5">Location <span className="text-destructive">*</span></label>
                   <OtherSelect value={form.county} onChange={(val) => setForm((f) => ({ ...f, county: val, area: '' }))}
                     options={counties} placeholder="Select location..." enterLabel="Enter location..." />
                   {formErrors.county && <p className="text-xs text-destructive mt-1">{formErrors.county}</p>}
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-1.5">Area</label>
+                <div id="field-area">
+                  <label className="block text-sm font-medium text-foreground mb-1.5">Area <span className="text-destructive">*</span></label>
                   <OtherSelect value={form.area} onChange={(val) => setForm((f) => ({ ...f, area: val }))}
                     options={areas} placeholder="Select area..." enterLabel="Enter area..." />
+                  {formErrors.area && <p className="text-xs text-destructive mt-1">{formErrors.area}</p>}
                 </div>
               </div>
               <div className="border border-border rounded-xl p-4 flex items-start gap-3">

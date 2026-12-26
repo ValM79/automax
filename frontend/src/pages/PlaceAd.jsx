@@ -124,7 +124,7 @@ const emptyForm = {
   fullName: '',
   email: '',
   phone: '',
-  county: 'Dublin',
+  county: '',
   area: '',
   areaCustom: '',
   contactByMessage: true,
@@ -259,8 +259,8 @@ export default function PlaceAd() {
     if (!isDealer && !form.fullName.trim()) errors.fullName = 'Please enter your full name';
     if (!form.email.trim()) errors.email = 'Please enter your email address';
     if (!form.phone.trim()) errors.phone = 'Please enter your phone number';
-    if (!form.county || form.county === '__other__') errors.county = 'Please select a location';
-    if (!form.area || form.area === '__other__') errors.area = 'Please select an area';
+    if (!form.county.trim() || form.county === '__other__') errors.county = form.county ? 'Please type your location' : 'Please select a location';
+    if (!form.area.trim() || form.area === '__other__') errors.area = form.area ? 'Please type your area' : 'Please select an area';
     if (isTraderAd && !form.businessName.trim()) errors.businessName = 'Please enter your business name';
     setFormErrors(errors);
     if (Object.keys(errors).length > 0) {
@@ -1178,9 +1178,9 @@ export default function PlaceAd() {
                     currency: form.currency,
                     category: form.category,
                     subsection: form.subsection,
-                    county: form.county,
-                    area: form.area,
-                    location: `${form.area}, ${form.county}`,
+                    county: form.county.trim(),
+                    area: form.area.trim(),
+                    location: `${form.area.trim()}, ${form.county.trim()}`,
                     mileage: form.mileage ? `${form.mileage} ${form.mileageUnit}` : '',
                     vehicleMake: form.vehicleMake === '__other__' ? '' : form.vehicleMake,
                     vehicleModel: form.vehicleModel === '__other__' ? '' : form.vehicleModel,
