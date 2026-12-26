@@ -16,6 +16,7 @@ import PullToRefresh from '../components/automarket/PullToRefresh';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { useUserAds } from '../hooks/useUserAds';
 import { cardThumbFor } from '@/lib/photoUpload';
+import { inCounty } from '@/lib/inCounty';
 
 const ITEMS_PER_PAGE = 12;
 
@@ -163,10 +164,7 @@ export default function CarsForSale() {
       const fuel = (c.fuel || '').toLowerCase();
       if (!fuelSelected.some(f => fuel.includes(f.toLowerCase()))) return false;
     }
-    if (county && county !== 'All Ireland') {
-      const loc = (c.location || '').toLowerCase();
-      if (!loc.includes(county.replace('Co. ', '').toLowerCase())) return false;
-    }
+    if (county && county !== 'All Ireland' && !inCounty(c.location, county)) return false;
     // Transmission
     if (transSelected && transSelected.length > 0) {
       const trans = c.transmission || c._raw?.vehicleTransmission;

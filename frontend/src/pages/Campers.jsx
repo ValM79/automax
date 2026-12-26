@@ -14,6 +14,7 @@ import FiltersSidebar from '../components/automarket/FiltersSidebar';
 import { matchesVehicleFilters } from '../components/automarket/categoryFilter';
 import Pagination from '../components/automarket/Pagination';
 import MobileCategoryFilters from '../components/automarket/MobileCategoryFilters';
+import { inCounty } from '@/lib/inCounty';
 
 const ITEMS_PER_PAGE = 12;
 
@@ -33,7 +34,7 @@ export default function Campers() {
   const allFiltered = allListings.filter((item) => {
     if (search && !item.title.toLowerCase().includes(search.toLowerCase()) && !(item.location || '').toLowerCase().includes(search.toLowerCase())) return false;
     const { county, priceFrom, priceTo, yearFrom, yearTo, sellerTypes } = activeFilters;
-    if (county && county !== 'All Ireland' && !(item.location || '').toLowerCase().includes(county.replace('Co. ', '').toLowerCase())) return false;
+    if (county && county !== 'All Ireland' && !inCounty(item.location, county)) return false;
     const itemPrice = parsePrice(typeof item.price === 'string' ? item.price : String(item.price || ''));
     if (priceFrom && itemPrice && itemPrice < parsePrice(priceFrom)) return false;
     if (priceTo && itemPrice && itemPrice > parsePrice(priceTo)) return false;

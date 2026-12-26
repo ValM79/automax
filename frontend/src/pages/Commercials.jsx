@@ -18,6 +18,7 @@ import { matchesVehicleFilters } from '../components/automarket/categoryFilter';
 import MobileCategoryFilters from '../components/automarket/MobileCategoryFilters';
 import PullToRefresh from '../components/automarket/PullToRefresh';
 import { queryClientInstance } from '@/lib/query-client';
+import { inCounty } from '@/lib/inCounty';
 
 const listings = [];
 
@@ -43,7 +44,7 @@ export default function Commercials() {
   const allFiltered = allListings.filter((item) => {
     if (search && !item.title.toLowerCase().includes(search.toLowerCase()) && !(item.location || '').toLowerCase().includes(search.toLowerCase())) return false;
     const { county, priceFrom, priceTo, yearFrom, yearTo, sellerTypes } = activeFilters;
-    if (county && county !== 'All Ireland' && !(item.location || '').toLowerCase().includes(county.replace('Co. ', '').toLowerCase())) return false;
+    if (county && county !== 'All Ireland' && !inCounty(item.location, county)) return false;
     const itemPrice = parsePrice(typeof item.price === 'string' ? item.price : String(item.price || ''));
     if (priceFrom && itemPrice && itemPrice < parsePrice(priceFrom)) return false;
     if (priceTo && itemPrice && itemPrice > parsePrice(priceTo)) return false;
