@@ -30,7 +30,7 @@ export function useFavorites() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
       rollbackRef.current = null;
-    } catch (e) {
+    } catch {
       if (rollbackRef.current) {
         setFavorites(rollbackRef.current);
         rollbackRef.current = null;

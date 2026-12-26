@@ -32,7 +32,6 @@ const newVehicle = () => ({ uid: ++vehicleSeq, make: '', model: '', trims: [] })
 const BANNER = '/img/b29eb1163_generated_image.jpg'; // used behind the dealer's name when they have not added a photo
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-
 // /seller-ads/example: a made-up dealer page that the Example card in Dealers Garage opens, so a dealer can see what
 // their own page will look like. Nothing here is real, and it never touches the server.
 const EXAMPLE_STATS = {
@@ -75,7 +74,6 @@ const TABS = [
   { id: 'contact', label: 'Contact Us' },
   { id: 'reviews', label: 'Reviews' },
 ];
-
 
 // Opening hours are typed as one line ("Mon-Fri 9:00-18:00, Sat 10:00-16:00"). They are shown as a column, one row per
 // part, with the days on the left and the times on the right. If the dealer lists days but never mentions Sunday,
@@ -244,7 +242,7 @@ export default function SellerAds() {
       sessionStorage.setItem(k, '1');
     } catch { /* storage blocked: count it anyway */ }
     track('view');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [isBusiness, sellerId, isExample]);
 
   const shown = useMemo(() => {

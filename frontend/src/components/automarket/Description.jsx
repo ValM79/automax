@@ -1,4 +1,4 @@
-import React, { useState, useRef, useLayoutEffect } from 'react';
+import { useState, useRef, useLayoutEffect } from 'react';
 
 // Collapsed height of the description. Roughly eight lines of text-sm copy.
 const COLLAPSED_MAX_HEIGHT = 176;

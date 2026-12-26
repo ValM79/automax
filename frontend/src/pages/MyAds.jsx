@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import BackButton from '../components/automarket/BackButton';
 import { Plus, Megaphone, Camera, EllipsisVertical, Eye, RotateCcw, SquarePen, CircleCheck, Undo2, Trash2, Lock, Clock } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -31,7 +31,7 @@ export default function MyAds() {
       // later flipped to 'expired'. Both activation paths (Stripe webhook, Apple
       // verify) stamp packageName, so a non-active ad without one was never paid for.
       setAds(results.filter((a) => a.status === 'active' || a.packageName));
-    } catch (e) {
+    } catch {
       setAds([]);
     } finally {
       setLoading(false);
@@ -70,7 +70,7 @@ export default function MyAds() {
     try {
       await api.entities.UserAd.update(id, { status: 'sold' });
       setAds((prev) => prev.map((a) => (a.id === id ? { ...a, status: 'sold' } : a)));
-    } catch (e) {
+    } catch {
       window.alert('Could not mark the ad as sold. Please try again.');
     }
     setDeletingId(null);
@@ -90,7 +90,7 @@ export default function MyAds() {
     try {
       await api.entities.UserAd.update(ad.id, { status });
       setAds((prev) => prev.map((a) => (a.id === ad.id ? { ...a, status } : a)));
-    } catch (e) {
+    } catch {
       window.alert('Could not make the ad active again. Please try again.');
     }
     setDeletingId(null);

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import BackButton from '../components/automarket/BackButton';
 import { Link, useParams } from 'react-router-dom';
 import { useFavorites } from '../hooks/useFavorites';
@@ -6,7 +6,7 @@ import { useUserAdsByMake, userAdToListingItem } from '../hooks/useUserAds';
 import ListingsLoading from '../components/automarket/ListingsLoading';
 import EmptyListings from '../components/automarket/EmptyListings';
 import { useListingPage } from '@/lib/listingPosition';
-import { Search, ChevronDown, ArrowLeft } from 'lucide-react';
+import { Search } from 'lucide-react';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
 import FiltersSidebar from '../components/automarket/FiltersSidebar';

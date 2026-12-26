@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { isVisibleCategory } from '@/lib/hiddenCategories';
 import { useParams, useNavigate, Link, useNavigationType } from 'react-router-dom';
-import { Camera, Upload, X, Plus, Trash2, Save, Car, FileText, User, Phone, Mail, ChevronLeft, ChevronRight, ShieldCheck } from 'lucide-react';
+import { Camera, Upload, X, Plus, Save, Car, FileText, User, Phone, Mail, ChevronLeft, ShieldCheck } from 'lucide-react';
 import { DealerExtrasFields, extrasFromAd, extrasForSave } from '../components/automarket/DealerExtras';
 import { api } from '@/api/apiClient';
 import { useAuth } from '@/lib/AuthContext';

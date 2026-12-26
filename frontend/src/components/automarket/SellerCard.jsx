@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { MessageSquare, Phone, User, MapPin, Flag } from 'lucide-react';
 import AvatarBadge from './AvatarBadge';
 

@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import BackButton from '../components/automarket/BackButton';
 import { Link } from 'react-router-dom';
-import { Search, ChevronDown, ArrowLeft } from 'lucide-react';
+import { Search } from 'lucide-react';
 import ListingCard from '../components/automarket/ListingCard';
 import ListingsLoading from '../components/automarket/ListingsLoading';
 import EmptyListings from '../components/automarket/EmptyListings';
@@ -20,7 +20,6 @@ import { queryClientInstance } from '@/lib/query-client';
 const ITEMS_PER_PAGE = 12;
 
 const listings = [];
-
 
 export default function Scooters() {
   const [search, setSearch] = useState('');

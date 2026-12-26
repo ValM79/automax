@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { AlertCircle, CheckCircle2, Clock, Store } from 'lucide-react';
 import { api } from '@/api/apiClient';

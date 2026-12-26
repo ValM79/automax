@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { ArrowLeft, Flag, CheckCircle } from 'lucide-react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import Navbar from '../components/automarket/Navbar';
@@ -13,7 +13,6 @@ const REPORT_REASONS = [
 'Duplicate ad',
 'Spam',
 'Other'];
-
 
 export default function ReportAd() {
   const { adId } = useParams();

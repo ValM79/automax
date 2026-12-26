@@ -1,5 +1,4 @@
-import React, { useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 // Make logos are served from our own site (public/img/makes, see the README there). A make without a file there falls back to a letter.

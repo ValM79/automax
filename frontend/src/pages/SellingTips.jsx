@@ -1,7 +1,6 @@
-import React from 'react';
 import BackButton from '../components/automarket/BackButton';
 import { Link } from 'react-router-dom';
-import { ChevronRight, ArrowLeft, Lightbulb } from 'lucide-react';
+import { ChevronRight, Lightbulb } from 'lucide-react';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
 import { FREE_LISTINGS } from '@/lib/freeListings';

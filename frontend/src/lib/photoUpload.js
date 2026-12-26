@@ -269,11 +269,6 @@ export async function uploadPhotosWithThumbs(photoList) {
   return { urls: results.map((r) => r.url), thumbs, larges, sizes };
 }
 
-// Original helper, kept for any caller that only wants the photo URLs.
-export async function uploadPhotos(photoList) {
-  return (await uploadPhotosWithThumbs(photoList)).urls;
-}
-
 // The card copy for an ad's first photo, or null for ads made before card
 // copies existed (the card then shows the full photo).
 export function cardThumbFor(ad) {

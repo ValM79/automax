@@ -116,7 +116,7 @@ async function refreshSession() {
       if (!idToken) throw new Error('No IdToken in refresh response');
       localStorage.setItem(TOKEN_KEY, idToken);
       return idToken;
-    } catch (e) {
+    } catch {
       // Refresh token itself is dead (expired, revoked, pool reset) — sign out.
       clearSession();
       const err = new Error('Session expired');

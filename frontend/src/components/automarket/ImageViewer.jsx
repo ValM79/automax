@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ChevronLeft, ChevronRight, X, Star, RotateCw, Trash2 } from 'lucide-react';
 
 export default function ImageViewer({ photos, initialIndex, onClose, onSetCover, onRotate, onDelete }) {

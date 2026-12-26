@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { Loader2, ArrowDown } from 'lucide-react';
 
 const THRESHOLD = 70;

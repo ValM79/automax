@@ -1,4 +1,3 @@
-import React from 'react';
 import L from 'leaflet';
 import { MapContainer, TileLayer, Marker, Tooltip } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Check } from 'lucide-react';
 import { FREE_PACKAGE as pkg, freeLimitText, listingLengthText } from '@/lib/freeListings';
 

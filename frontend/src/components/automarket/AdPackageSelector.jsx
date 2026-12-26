@@ -1,4 +1,3 @@
-import React from 'react';
 
 // Car prices raised 2026-10-01 (0.99/2.99/6.99 -> 2.99/6.99/14.99); bike prices
 // below are unaffected. This breaks the 2026-09-27 price parity with Apple's
@@ -106,9 +105,6 @@ const bikePackages = [
   'Spotlight',
   { text: '(5 days in the top spot)', note: true }]
 }];
-
-
-
 
 // Subsections priced from the bike list. Keep in sync with BIKE_SUBSECTIONS in
 // backend/lambda/createCheckoutSession, which re-derives this server-side for renewals.

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import BackButton from '../components/automarket/BackButton';
 import { Link, useNavigate } from 'react-router-dom';
 import { Clock, Trash2, Search, Heart } from 'lucide-react';

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Heart } from 'lucide-react';
 
 // The Save icon on ads: a dark outline heart whose outline turns red when the pointer is over it (put "group" on the button

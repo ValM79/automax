@@ -1,4 +1,3 @@
-import React from 'react';
 import { isVisibleCategory } from '@/lib/hiddenCategories';
 import { useNavigate } from 'react-router-dom';
 
@@ -53,23 +52,23 @@ const allCategories = [
 { label: 'Car Extras', imgKey: 'carExtras' },
 ],
 [
-{ label: 'Commercials', imgKey: 'commercial', highlight: true },
+{ label: 'Commercials', imgKey: 'commercial' },
 { label: 'Campers', imgKey: 'camper' },
 { label: 'Caravans', imgKey: 'caravan' },
 { label: 'Trucks', imgKey: 'truck' },
 { label: 'Trailers', imgKey: 'trailer' },
 { label: 'Coaches & Buses', imgKey: 'coachBus' },
-{ label: 'Plant Machinery', imgKey: 'plant', highlight: true },
+{ label: 'Plant Machinery', imgKey: 'plant' },
 { label: 'Boats & Jet Skis', imgKey: 'boat' },
 { label: 'Boat Extras', imgKey: 'boatExtras' },
 ],
 [
-{ label: 'Motorbikes', imgKey: 'motorbike', highlight: true },
+{ label: 'Motorbikes', imgKey: 'motorbike' },
 { label: 'Motorbike Extras', imgKey: 'motorbikeExtras' },
 { label: 'Vintage Bikes', imgKey: 'vintageBike' },
 { label: 'Scooters', imgKey: 'scooter' },
-{ label: 'Quads', imgKey: 'quad', highlight: true },
-{ label: 'Bikes & Bicycles', imgKey: 'bicycle', highlight: true },
+{ label: 'Quads', imgKey: 'quad' },
+{ label: 'Bikes & Bicycles', imgKey: 'bicycle' },
 { label: 'Other items', isOther: true },
 { label: 'Rent a Car', imgKey: 'dealerCars' },
 { label: 'Recovery Service', imgKey: 'recovery', whiten: true },
@@ -105,7 +104,7 @@ function CategoryIcon({ imgKey, isAllMotor, isOther, whiten }) {
     </div>);
 }
 
-function CategoryRow({ label, imgKey, highlight, isAllMotor, isOther, whiten }) {
+function CategoryRow({ label, imgKey, isAllMotor, isOther, whiten }) {
   const navigate = useNavigate();
 
   const handleClick = () => {

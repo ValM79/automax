@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import BackButton from '../components/automarket/BackButton';
 import { Link } from 'react-router-dom';
-import { Search, ChevronDown, ArrowLeft } from 'lucide-react';
+import { Search } from 'lucide-react';
 import ListingCard from '../components/automarket/ListingCard';
 import ListingsLoading from '../components/automarket/ListingsLoading';
 import EmptyListings from '../components/automarket/EmptyListings';
@@ -19,9 +19,6 @@ const ITEMS_PER_PAGE = 12;
 const dealerListings = [];
 
 // A trader's car ad (see the "I'm a trader" tick on Place Ad) is also listed here, whichever car category it was placed in.
-
-
-
 
 export default function DealershipCars() {
   const [search, setSearch] = useState('');

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import MobileSelect from './MobileSelect';
 import { Button } from '@/components/ui/button';
 import { Search, X, ChevronDown } from 'lucide-react';
@@ -116,7 +116,6 @@ function MakeInput({ value, onChange }) {
       options={[...makes, 'Other']}
       placeholder="Make" />);
 
-
 }
 
 function ModelInput({ selectedMake, value, onChange }) {
@@ -171,7 +170,6 @@ function ModelInput({ selectedMake, value, onChange }) {
       }}
       options={[...models, 'Other']}
       placeholder="Model" />);
-
 
 }
 

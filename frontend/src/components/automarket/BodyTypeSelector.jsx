@@ -1,5 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { ChevronDown, X } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { X } from 'lucide-react';
 import MobileSelect from './MobileSelect';
 
 const bodyTypes = [

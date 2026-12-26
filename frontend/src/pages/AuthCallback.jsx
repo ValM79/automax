@@ -1,7 +1,7 @@
 // Needed only for "Continue with Google/Apple" login — email/password login
 // does not use this page. Cognito's Hosted UI redirects here with an
 // authorization code after a successful federated sign-in.
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '@/api/apiClient';
 

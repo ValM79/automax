@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
 import ContactFormModal from '../components/automarket/ContactFormModal';
@@ -10,7 +10,6 @@ const adOptions = [
 { name: 'Sponsored Listings', desc: 'Promote your vehicles at the top of search results pages. Pay-per-click model with full performance tracking.', reach: 'Top-of-search placement' },
 { name: 'Email Sponsorship', desc: 'Feature your brand in our weekly newsletter sent to 80,000+ subscribers.', reach: '80k+ subscribers' },
 { name: 'Category Takeover', desc: 'Exclusive ownership of a full category page — cars, motorbikes, trucks and more.', reach: 'Exclusive placement' }];
-
 
 export default function Advertisement() {
   const [showContactForm, setShowContactForm] = useState(false);

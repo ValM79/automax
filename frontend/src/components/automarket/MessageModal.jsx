@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { X, Send, CheckCircle2 } from 'lucide-react';
+import { useState } from 'react';
+import { X, CheckCircle2 } from 'lucide-react';
 
 export default function MessageModal({ open, onClose, sellerName, adTitle, onSend, title = 'Send Message' }) {
   const [message, setMessage] = useState('');
