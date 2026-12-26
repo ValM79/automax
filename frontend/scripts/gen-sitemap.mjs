@@ -9,7 +9,7 @@ const pages = [
   '/', '/cars-for-sale', '/electric-hybrid-cars', '/dealership-cars', '/vintage-cars', '/modified-cars', '/car-parts', '/car-extras', '/rally-cars', '/breaking-repairables',
   '/commercials', '/trucks', '/trailers', '/campers', '/coaches-buses', '/plant-machinery', '/caravans',
   '/motorbikes', '/motorbike-extras', '/vintage-bikes', '/scooters', '/quads', '/bikes-bicycles', '/boats', '/boat-extras', '/other-motor',
-  '/dealers-garage', '/dealers-information', '/dealership-information', '/history-checks',
+  '/dealers-garage', '/dealers-information', '/dealership-information',
   '/buying-tips', '/selling-tips', '/how-to-sell-my-car',
   '/about-us', '/contact-us', '/help', '/advertisement', '/career', '/reviews-gallery', '/create-account',
   '/terms-and-conditions', '/privacy-policy', '/cookie-policy', '/accessibility',
