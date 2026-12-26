@@ -13,6 +13,13 @@
 import { QueryCommand, ScanCommand, GetCommand, PutCommand, UpdateCommand, DeleteCommand } from '@aws-sdk/lib-dynamodb';
 import { ddb, TABLES, newId, nowIso, json, getUserFromEvent } from '../_lib/common.mjs';
 import { sanitizeUserAdCreate, sanitizeUserAdUpdate } from './userAdRules.mjs';
+import { gzipSync } from 'node:zlib';
+
+// How many records one list request may return: PAGE_MAX, except for the lists the site shows in full (see fullList below).
+const PAGE_MAX = 200;
+const FULL_LIST_MAX = 5000;
+// A Lambda cannot answer with more than 6 MB, so stay a little under.
+const RESPONSE_MAX_BYTES = 5.5 * 1024 * 1024;
 
 // Mirrors base44/entities/*.jsonc "rls" blocks.
 // Optional per-entity hooks narrow what a non-admin may write on top of canWrite:
@@ -28,6 +35,8 @@ const ENTITY_CONFIG = {
     canWrite: (item, user) => !!user && (item.created_by_id === user.id || user.role === 'admin'),
     sanitizeCreate: sanitizeUserAdCreate,
     sanitizeUpdate: sanitizeUserAdUpdate,
+    // The category pages load every live ad and page through them in the browser, and sellers see all of their own ads.
+    fullList: (filter, user) => filter.status === 'active' || (!!user && filter.created_by_id === user.id),
     gsis: {
       byOwner: { name: 'byOwner', pk: 'created_by_id', sk: 'created_date' },
       byStatusSubsection: { name: 'byStatusSubsection', pk: 'status', sk: 'subsection' },
@@ -161,7 +170,8 @@ async function listItems(config, event, user) {
     return json(400, { error: 'filter must be valid JSON' });
   }
   const sort = qs.sort || '-created_date';
-  const limit = Math.min(parseInt(qs.limit || '50', 10) || 50, 200);
+  const max = config.fullList?.(filter, user) ? FULL_LIST_MAX : PAGE_MAX;
+  const limit = Math.min(parseInt(qs.limit || '50', 10) || 50, max);
   const sortField = sort.replace(/^-/, '');
   const sortDesc = sort.startsWith('-');
 
@@ -183,28 +193,59 @@ async function listItems(config, event, user) {
     return sortDesc ? -cmp : cmp;
   });
 
-  return json(200, items.slice(0, limit));
+  return listResponse(event, items.slice(0, limit));
+}
+
+/**
+ * A list of ads is mostly long web addresses, which compress to a small fraction of their size, so it is sent gzipped to anyone who
+ * accepts that (every browser and both apps). If it still would not fit in one answer, the records at the end of the sort order (the
+ * oldest ads) are left out: a shorter list is better than an error and no list at all.
+ */
+function listResponse(event, items) {
+  const headers = event.headers || {};
+  const gzip = /\bgzip\b/.test(headers['accept-encoding'] || headers['Accept-Encoding'] || '');
+  let rows = items;
+  for (;;) {
+    const res = json(200, rows);
+    if (gzip && res.body.length > 1024) {
+      res.body = gzipSync(res.body).toString('base64');
+      res.isBase64Encoded = true;
+      res.headers['Content-Encoding'] = 'gzip';
+      res.headers.Vary = 'Accept-Encoding';
+    }
+    if (rows.length <= 1 || Buffer.byteLength(JSON.stringify(res)) <= RESPONSE_MAX_BYTES) return res;
+    rows = rows.slice(0, Math.floor(rows.length * 0.9));
+    console.warn(`entity-api: list too large to send, leaving out ${items.length - rows.length} of ${items.length} records`);
+  }
+}
+
+// DynamoDB hands back at most 1 MB at a time, so keep asking until there is no more.
+async function readAll(Command, params) {
+  const items = [];
+  let lastKey;
+  do {
+    const res = await ddb.send(new Command({ ...params, ExclusiveStartKey: lastKey }));
+    items.push(...(res.Items || []));
+    lastKey = res.LastEvaluatedKey;
+  } while (lastKey);
+  return items;
 }
 
 /** Picks the best available GSI for the given filter, falling back to a table Scan. */
 async function fetchCandidates(config, filter) {
   for (const gsi of Object.values(config.gsis)) {
     if (filter[gsi.pk] !== undefined) {
-      const res = await ddb.send(
-        new QueryCommand({
-          TableName: config.table,
-          IndexName: gsi.name,
-          KeyConditionExpression: '#pk = :pk',
-          ExpressionAttributeNames: { '#pk': gsi.pk },
-          ExpressionAttributeValues: { ':pk': filter[gsi.pk] },
-          ScanIndexForward: false, // newest first when sort key is created_date
-        })
-      );
-      return res.Items || [];
+      return readAll(QueryCommand, {
+        TableName: config.table,
+        IndexName: gsi.name,
+        KeyConditionExpression: '#pk = :pk',
+        ExpressionAttributeNames: { '#pk': gsi.pk },
+        ExpressionAttributeValues: { ':pk': filter[gsi.pk] },
+        ScanIndexForward: false, // newest first when sort key is created_date
+      });
     }
   }
   // No matching index — fall back to a full table scan (fine at MVP scale;
   // move to OpenSearch/Postgres if listing volume grows large).
-  const res = await ddb.send(new ScanCommand({ TableName: config.table }));
-  return res.Items || [];
+  return readAll(ScanCommand, { TableName: config.table });
 }

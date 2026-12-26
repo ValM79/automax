@@ -157,7 +157,7 @@ export default function SellerAds() {
       setLoading(false);
       return undefined;
     }
-    const loadAds = api.entities.UserAd.filter({ created_by_id: sellerId, status: 'active' }, '-created_date', 200)
+    const loadAds = api.entities.UserAd.filter({ created_by_id: sellerId, status: 'active' }, '-created_date', 5000)
       .then((records) => {
         const now = Date.now();
         return records

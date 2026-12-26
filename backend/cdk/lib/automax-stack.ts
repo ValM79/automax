@@ -606,6 +606,8 @@ export class AutomaxStack extends cdk.Stack {
       ...nodeFnDefaults,
       entry: path.join(entryDir, 'entity-api', 'index.mjs'),
       timeout: cdk.Duration.seconds(10),
+      // it reads, sorts and compresses the whole list of live ads; more memory also means a faster processor
+      memorySize: 1024,
     } as lambdaNode.NodejsFunctionProps);
 
     const contactSellerFn = new lambdaNode.NodejsFunction(this, 'ContactSellerFn', {
