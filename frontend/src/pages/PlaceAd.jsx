@@ -26,6 +26,7 @@ import { knownTrims } from '../components/automarket/trimsData';
 import { categoryVehicles } from '../components/automarket/categoryVehicles';
 import CategoryVehicleFields from '../components/automarket/CategoryVehicleFields';
 import { IRISH_COUNTIES } from '@/lib/counties';
+import { isPlace } from '@/lib/formatLocation';
 
 const counties = IRISH_COUNTIES;
 
@@ -259,8 +260,8 @@ export default function PlaceAd() {
     if (!isDealer && !form.fullName.trim()) errors.fullName = 'Please enter your full name';
     if (!form.email.trim()) errors.email = 'Please enter your email address';
     if (!form.phone.trim()) errors.phone = 'Please enter your phone number';
-    if (!form.county.trim() || form.county === '__other__') errors.county = form.county ? 'Please type your location' : 'Please select a location';
-    if (!form.area.trim() || form.area === '__other__') errors.area = form.area ? 'Please type your area' : 'Please select an area';
+    if (!isPlace(form.county)) errors.county = form.county ? 'Please type your location' : 'Please select a location';
+    if (!isPlace(form.area)) errors.area = form.area ? 'Please type your area' : 'Please select an area';
     if (isTraderAd && !form.businessName.trim()) errors.businessName = 'Please enter your business name';
     setFormErrors(errors);
     if (Object.keys(errors).length > 0) {

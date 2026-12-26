@@ -19,6 +19,7 @@ import { canTakePhoto } from '@/lib/camera';
 import { PHOTO_ACTION_TILE, PHOTO_ACTION_LABEL } from '@/lib/photoTile';
 import ImageViewer from '../components/automarket/ImageViewer';
 import { IRISH_COUNTIES } from '@/lib/counties';
+import { isPlace } from '@/lib/formatLocation';
 
 const counties = IRISH_COUNTIES;
 
@@ -230,8 +231,8 @@ export default function EditAd() {
     if (user?.seller_type !== 'dealer' && !form.fullName?.trim()) errors.fullName = 'Full name is required';
     if (!form.email?.trim()) errors.email = 'Email is required';
     if (!form.phone?.trim()) errors.phone = 'Phone is required';
-    if (!form.county?.trim() || form.county === '__other__') errors.county = 'Location is required';
-    if (!form.area?.trim() || form.area === '__other__') errors.area = 'Area is required';
+    if (!isPlace(form.county)) errors.county = form.county ? 'Please type your location' : 'Please select a location';
+    if (!isPlace(form.area)) errors.area = form.area ? 'Please type your area' : 'Please select an area';
     if (form.isTrader && !form.businessName?.trim()) errors.businessName = 'Business name is required for trader ads';
     setFormErrors(errors);
     if (Object.keys(errors).length > 0) {
