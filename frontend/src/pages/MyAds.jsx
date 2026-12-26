@@ -26,7 +26,7 @@ export default function MyAds() {
     if (!user) {setLoading(false);return;}
     if (!silent) setLoading(true);
     try {
-      const results = await api.entities.UserAd.filter({ created_by_id: user.id }, '-created_date', 100);
+      const results = await api.entities.UserAd.filter({ created_by_id: user.id }, '-created_date', 5000);
       // Ads are saved as 'pending' before checkout, and abandoned checkouts are
       // later flipped to 'expired'. Both activation paths (Stripe webhook, Apple
       // verify) stamp packageName, so a non-active ad without one was never paid for.

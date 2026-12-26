@@ -64,7 +64,7 @@ export default function PaymentHistory() {
   const loadPayments = async () => {
     try {
       setLoading(true);
-      const records = await api.entities.UserAd.filter({ created_by_id: user.id }, '-created_date');
+      const records = await api.entities.UserAd.filter({ created_by_id: user.id }, '-created_date', 5000);
       const completed = records
         .flatMap(paymentsFromAd)
         .filter((p) => p.amount > 0)
