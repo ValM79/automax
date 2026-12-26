@@ -47,7 +47,6 @@ const MyAds = lazy(() => import('./pages/MyAds'));
 const RenewAd = lazy(() => import('./pages/RenewAd'));
 const Messages = lazy(() => import('./pages/Messages'));
 const BrowsingHistory = lazy(() => import('./pages/BrowsingHistory'));
-const HistoryChecks = lazy(() => import('./pages/HistoryChecks'));
 const PaymentHistory = lazy(() => import('./pages/PaymentHistory'));
 const DealerStats = lazy(() => import('./pages/DealerStats'));
 const Notifications = lazy(() => import('./pages/Notifications'));
@@ -140,7 +139,6 @@ const AnimatedRoutes = () => {
       <Route path="/renew-ad/:id" element={<RenewAd />} />
       <Route path="/messages" element={<Messages />} />
       <Route path="/browsing-history" element={<BrowsingHistory />} />
-      <Route path="/history-checks" element={<HistoryChecks />} />
       <Route path="/payment-history" element={<PaymentHistory />} />
       <Route path="/dealer-stats" element={<DealerStats />} />
       <Route path="/notifications" element={<Notifications />} />
