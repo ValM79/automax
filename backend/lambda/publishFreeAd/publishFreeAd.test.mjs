@@ -4,7 +4,7 @@
 //   node --experimental-test-module-mocks --test publishFreeAd/publishFreeAd.test.mjs
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { FREE_LISTING_DAYS, FREE_ADS_HAVE_NO_END, NO_LIMIT_DAYS } from '../_lib/freeListing.mjs';
+import { FREE_LISTING_DAYS, FREE_PERIOD_DAYS, FREE_ADS_HAVE_NO_END, NO_LIMIT_DAYS } from '../_lib/freeListing.mjs';
 
 const DAY = 24 * 60 * 60 * 1000;
 const daysAgo = (n) => new Date(Date.now() - n * DAY).toISOString();
@@ -52,7 +52,7 @@ const seed = (ad) => db.set(ad.id, structuredClone(ad));
 const pending = (over = {}) => ({ id: 'a1', created_by_id: 'u1', status: 'pending', subsection: 'Cars', created_date: daysAgo(3), ...over });
 const liveFree = (id, over = {}) => ({ id, created_by_id: 'u1', status: 'active', packageName: 'Free', listingDays: 60, created_date: daysAgo(5), subsection: 'Cars', ...over });
 
-test('a pending car ad goes live for the free period (no end date while FREE_ADS_HAVE_NO_END) with the Free package, no bumps or spotlight', async () => {
+test('a pending car ad goes live for the free period with the Free package, no bumps or spotlight', async () => {
   db.clear(); emails.length = 0;
   seed(pending());
   const res = await call('a1');
@@ -129,7 +129,8 @@ test('a second click on an already-live ad is a renewal, not a way to get extra 
   assert.equal([...db.values()].length, 1);
 });
 
-test('the free period is the no-end value while FREE_ADS_HAVE_NO_END, otherwise 60 days', () => {
-  assert.equal(FREE_LISTING_DAYS, FREE_ADS_HAVE_NO_END ? NO_LIMIT_DAYS : 60);
+test('the free period is 62 days (or the no-end value if FREE_ADS_HAVE_NO_END is switched back on)', () => {
+  assert.equal(FREE_PERIOD_DAYS, 62);
+  assert.equal(FREE_LISTING_DAYS, FREE_ADS_HAVE_NO_END ? NO_LIMIT_DAYS : FREE_PERIOD_DAYS);
   assert.ok(NO_LIMIT_DAYS >= 3650);
 });

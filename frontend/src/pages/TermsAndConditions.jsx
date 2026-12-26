@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
-import { FREE_LISTINGS, FREE_ADS_HAVE_NO_END } from '@/lib/freeListings';
+import { FREE_LISTINGS, FREE_ADS_HAVE_NO_END, FREE_AUTO_RENEW, FREE_PERIOD_DAYS } from '@/lib/freeListings';
 
 export default function TermsAndConditions() {
   return (
@@ -49,7 +49,7 @@ export default function TermsAndConditions() {
 
           <Section title="4. Ad Packages and Payments">
             {FREE_LISTINGS && (
-              <p className="mb-3"><strong>Free launch offer:</strong> for now, ads are free. {FREE_ADS_HAVE_NO_END ? 'A free ad has no time limit for now: it stays live until you mark it as sold or remove it. AutoMax may introduce a listing period later. Free ads come with up to 12 photos and no bumps or Spotlight.' : 'A free ad runs for 60 days, with up to 12 photos and no bumps or Spotlight.'} AutoMax may end or change this offer at any time. {FREE_ADS_HAVE_NO_END ? 'The' : 'Ads already published stay live until their listing period ends, and the'} paid packages below apply whenever you choose one.</p>
+              <p className="mb-3"><strong>Free launch offer:</strong> for now, ads are free. {FREE_ADS_HAVE_NO_END ? 'A free ad has no time limit for now: it stays live until you mark it as sold or remove it. AutoMax may introduce a listing period later. Free ads come with up to 12 photos and no bumps or Spotlight.' : FREE_AUTO_RENEW ? `A free ad is listed for ${FREE_PERIOD_DAYS} days and is then renewed automatically, free of charge, and placed back at the top of the list. We email you before this happens. It carries on until you mark the ad as sold or remove it, so please do that once your item has gone. Free ads come with up to 12 photos and no bumps or Spotlight.` : `A free ad runs for ${FREE_PERIOD_DAYS} days, with up to 12 photos and no bumps or Spotlight.`} AutoMax may end or change this offer at any time. {FREE_ADS_HAVE_NO_END || FREE_AUTO_RENEW ? 'The' : 'Ads already published stay live until their listing period ends, and the'} paid packages below apply whenever you choose one.</p>
             )}
             <p>AutoMax offers paid advertising packages (Basic, Standard, and Premium). By selecting a package and completing payment, you agree to the following:</p>
             <ul className="list-disc ml-5 mt-3 space-y-1.5 text-muted-foreground">

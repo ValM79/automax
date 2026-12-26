@@ -3,11 +3,11 @@ import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
 import { Link } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
-import { FREE_LISTINGS, FREE_ADS_HAVE_NO_END } from '@/lib/freeListings';
+import { FREE_LISTINGS, FREE_ADS_HAVE_NO_END, FREE_AUTO_RENEW, FREE_PERIOD_DAYS } from '@/lib/freeListings';
 
 const faqs = [
   { q: 'How do I place an ad?', a: 'Click "Place Ad" in the top navigation, fill in your vehicle details, choose an ad package and complete payment. Your ad will go live immediately.' },
-  { q: 'How long does my ad stay live?', a: FREE_LISTINGS && FREE_ADS_HAVE_NO_END ? 'For now there is no time limit: your ad stays live until you mark it as sold or remove it.' : 'This depends on the package you choose. Basic runs for 60 days, Standard for 72 days, and Premium for 90 days.' },
+  { q: 'How long does my ad stay live?', a: FREE_LISTINGS && FREE_ADS_HAVE_NO_END ? 'For now there is no time limit: your ad stays live until you mark it as sold or remove it.' : FREE_LISTINGS && FREE_AUTO_RENEW ? `A free ad is listed for ${FREE_PERIOD_DAYS} days. We then renew it for free and place it back at the top of the list, and we email you a few days before. This carries on until you mark it as sold or remove it.` : 'This depends on the package you choose. Basic runs for 60 days, Standard for 72 days, and Premium for 90 days.' },
   { q: 'How do I edit or delete my ad?', a: 'Go to My Account → My Ads, then click Edit or Delete next to the listing you want to manage.' },
   { q: 'How do I contact a seller?', a: 'On any vehicle listing page, use the "Send Message" button or call the phone number provided by the seller.' },
   { q: 'Is my personal information safe?', a: 'Yes. We never share your personal data with third parties without your consent. Read our Privacy Policy for full details.' },
