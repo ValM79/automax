@@ -18,8 +18,9 @@ import CategoryVehicleFields from '../components/automarket/CategoryVehicleField
 import { canTakePhoto } from '@/lib/camera';
 import { PHOTO_ACTION_TILE, PHOTO_ACTION_LABEL } from '@/lib/photoTile';
 import ImageViewer from '../components/automarket/ImageViewer';
+import { IRISH_COUNTIES } from '@/lib/counties';
 
-const counties = ['Dublin', 'Cork', 'Galway', 'Limerick', 'Waterford', 'Kilkenny', 'Mayo', 'Kerry', 'Clare', 'Tipperary', 'Roscommon', 'Westmeath', 'Wexford', 'Wicklow', 'Meath', 'Kildare'];
+const counties = IRISH_COUNTIES;
 
 const areasByCounty = {
   Dublin: ['Dublin City Centre', 'North Dublin', 'South Dublin', 'West Dublin', 'East Dublin'],
@@ -229,6 +230,7 @@ export default function EditAd() {
     if (user?.seller_type !== 'dealer' && !form.fullName?.trim()) errors.fullName = 'Full name is required';
     if (!form.email?.trim()) errors.email = 'Email is required';
     if (!form.phone?.trim()) errors.phone = 'Phone is required';
+    if (!form.county || form.county === '__other__') errors.county = 'Location is required';
     if (form.isTrader && !form.businessName?.trim()) errors.businessName = 'Business name is required for trader ads';
     setFormErrors(errors);
     if (Object.keys(errors).length > 0) {
@@ -257,6 +259,7 @@ export default function EditAd() {
       const allSizes = {};
       const knownSizes = { ...existingSizes, ...uploadedSizes };
       allPhotos.forEach((url) => { if (knownSizes[url]) allSizes[url] = knownSizes[url]; });
+      const area = form.area === '__other__' ? '' : form.area || '';
       await api.entities.UserAd.update(id, {
         title: form.title,
         description: form.description,
@@ -264,8 +267,8 @@ export default function EditAd() {
         currency: form.currency,
         subsection: user?.seller_type === 'dealership' ? 'Dealership Cars' : form.subsection,
         county: form.county,
-        area: form.area,
-        location: `${form.area || ''}, ${form.county || ''}`.replace(/^,\s*/, '').replace(/,\s*$/, ''),
+        area,
+        location: area ? `${area}, ${form.county}` : form.county,
         mileage: form.mileage ? `${form.mileage} ${form.mileageUnit}` : '',
         vehicleMake: form.vehicleMake === '__other__' ? '' : form.vehicleMake,
         vehicleModel: form.vehicleModel === '__other__' ? '' : form.vehicleModel,
@@ -725,10 +728,11 @@ export default function EditAd() {
                 {formErrors.email && <p className="text-xs text-destructive mt-1">{formErrors.email}</p>}
               </div>
               <div className="grid grid-cols-2 gap-4">
-                <div>
+                <div id="field-county">
                   <label className="block text-sm font-medium text-foreground mb-1.5">Location</label>
                   <OtherSelect value={form.county} onChange={(val) => setForm((f) => ({ ...f, county: val, area: '' }))}
                     options={counties} placeholder="Select location..." enterLabel="Enter location..." />
+                  {formErrors.county && <p className="text-xs text-destructive mt-1">{formErrors.county}</p>}
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-foreground mb-1.5">Area</label>
