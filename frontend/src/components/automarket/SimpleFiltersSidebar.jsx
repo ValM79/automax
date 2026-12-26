@@ -2,8 +2,9 @@ import { useState, useEffect } from 'react';
 import { ChevronDown, ChevronUp, X } from 'lucide-react';
 import MobileSelect from './MobileSelect';
 import { priceOptions } from '@/lib/priceOptions';
+import { IRISH_COUNTIES } from '@/lib/counties';
 
-const counties = ['All Ireland', 'Dublin', 'Cork', 'Galway', 'Limerick', 'Waterford', 'Kilkenny', 'Mayo', 'Kerry', 'Clare', 'Tipperary', 'Roscommon', 'Westmeath', 'Wexford', 'Wicklow', 'Meath', 'Kildare', 'Other'];
+const counties = ['All Ireland', ...IRISH_COUNTIES, 'Other'];
 
 const years = Array.from({ length: 2026 - 1970 + 1 }, (_, i) => String(2026 - i));
 

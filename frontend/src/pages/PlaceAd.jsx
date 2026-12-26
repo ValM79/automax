@@ -25,8 +25,9 @@ import { ENGINE_SIZE_OPTIONS, canonicalEngineSize } from '@/lib/engineSize';
 import { knownTrims } from '../components/automarket/trimsData';
 import { categoryVehicles } from '../components/automarket/categoryVehicles';
 import CategoryVehicleFields from '../components/automarket/CategoryVehicleFields';
+import { IRISH_COUNTIES } from '@/lib/counties';
 
-const counties = ['Dublin', 'Cork', 'Galway', 'Limerick', 'Waterford', 'Kilkenny', 'Mayo', 'Kerry', 'Clare', 'Tipperary', 'Roscommon', 'Westmeath', 'Wexford', 'Wicklow', 'Meath', 'Kildare'];
+const counties = IRISH_COUNTIES;
 
 const areasByCounty = {
   Dublin: ['Dublin City Centre', 'North Dublin', 'South Dublin', 'West Dublin', 'East Dublin'],
@@ -258,6 +259,7 @@ export default function PlaceAd() {
     if (!isDealer && !form.fullName.trim()) errors.fullName = 'Please enter your full name';
     if (!form.email.trim()) errors.email = 'Please enter your email address';
     if (!form.phone.trim()) errors.phone = 'Please enter your phone number';
+    if (!form.county || form.county === '__other__') errors.county = 'Please select a location';
     if (!form.area || form.area === '__other__') errors.area = 'Please select an area';
     if (isTraderAd && !form.businessName.trim()) errors.businessName = 'Please enter your business name';
     setFormErrors(errors);
@@ -1022,14 +1024,15 @@ export default function PlaceAd() {
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <div>
+                <div id="field-county">
                   <label className="block text-sm font-medium text-foreground mb-1.5">Location <span className="text-destructive">*</span></label>
                   <OtherSelect
                     value={form.county}
-                    onChange={(val) => setForm((f) => ({ ...f, county: val, area: '' }))}
+                    onChange={(val) => {setForm((f) => ({ ...f, county: val, area: '' }));setFormErrors((err) => ({ ...err, county: undefined }));}}
                     options={counties}
                     placeholder="Select location..."
                     enterLabel="Enter location..." />
+                  {formErrors.county && <p className="text-xs text-destructive mt-1">{formErrors.county}</p>}
                 </div>
                 <div id="field-area">
                   <label className="block text-sm font-medium text-foreground mb-1.5">Area <span className="text-destructive">*</span></label>
@@ -1176,8 +1179,8 @@ export default function PlaceAd() {
                     category: form.category,
                     subsection: form.subsection,
                     county: form.county,
-                    area: form.area === '__other__' ? '' : form.area,
-                    location: `${form.area === '__other__' ? '' : form.area}, ${form.county === '__other__' ? '' : form.county}`,
+                    area: form.area,
+                    location: `${form.area}, ${form.county}`,
                     mileage: form.mileage ? `${form.mileage} ${form.mileageUnit}` : '',
                     vehicleMake: form.vehicleMake === '__other__' ? '' : form.vehicleMake,
                     vehicleModel: form.vehicleModel === '__other__' ? '' : form.vehicleModel,

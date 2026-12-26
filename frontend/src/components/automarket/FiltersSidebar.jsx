@@ -8,9 +8,10 @@ import ModelTypeSelector, { trimsFor } from './ModelTypeSelector';
 import { priceOptions } from '@/lib/priceOptions';
 import { mileageOptions } from '@/lib/mileageOptions';
 import { categoryVehicles } from './categoryVehicles';
+import { IRISH_COUNTIES } from '@/lib/counties';
 
 const years = Array.from({ length: 2026 - 1970 + 1 }, (_, i) => String(2026 - i));
-const counties = ['All Ireland', 'Dublin', 'Cork', 'Galway', 'Limerick', 'Waterford', 'Kilkenny', 'Mayo', 'Kerry', 'Clare', 'Tipperary', 'Roscommon', 'Westmeath', 'Wexford', 'Wicklow', 'Meath', 'Kildare', 'Other'];
+const counties = ['All Ireland', ...IRISH_COUNTIES, 'Other'];
 
 const fuelTypes = ['Petrol', 'Diesel', 'Electric', 'Hybrid', 'Plug-in Hybrid', 'LPG', 'Other'];
 const transmissions = ['Manual', 'Automatic', 'Semi-Automatic'];
