@@ -213,7 +213,6 @@ const AuthenticatedApp = () => {
   );
 };
 
-
 function ReloadRedirect() {
   const navigate = useNavigate();
   useEffect(() => {

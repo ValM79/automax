@@ -1,4 +1,3 @@
-import React from 'react';
 import Navbar from '../components/automarket/Navbar';
 import HeroSearch from '../components/automarket/HeroSearch';
 import BrowseByCategory from '../components/automarket/BrowseByCategory';

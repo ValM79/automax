@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { ChevronDown, X, User, Megaphone, MessageSquare, BarChart3, Heart, Bell, History, CreditCard, HelpCircle, LogOut } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
@@ -18,7 +18,6 @@ const navLinks = [
   { label: "Seller's Tips", route: '/selling-tips', hasDropdown: false },
   { label: 'Dealers & Dealership Tips', hasDropdown: true }];
 
-
 const userMenuItems = [
   { label: 'Profile', icon: User, route: '/profile' },
   { label: 'My Ads', icon: Megaphone, route: '/my-ads' },
@@ -30,7 +29,6 @@ const userMenuItems = [
   { label: 'Payment Records', icon: CreditCard, route: '/payment-history' },
   { label: 'Help', icon: HelpCircle, route: '/help' },
   { label: 'Log out', icon: LogOut, action: 'logout' }];
-
 
 export default function MobileMenu({ open, onClose }) {
   const navigate = useNavigate();

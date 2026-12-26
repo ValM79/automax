@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 
 // The dealer's logo: a square box with the picture fitted inside it. A dealer who has not added a logo (or whose picture
 // cannot be loaded) shows a plain light grey box, on their card, their page and in their Profile.

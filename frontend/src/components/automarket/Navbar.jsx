@@ -1,5 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { ChevronDown, Menu, X, User, Megaphone, MessageSquare, BarChart3, Bookmark, Heart, Bell, History, CreditCard, HelpCircle, LogOut, ArrowLeft } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { ChevronDown, Menu, X, User, Megaphone, MessageSquare, BarChart3, Heart, Bell, History, CreditCard, HelpCircle, LogOut, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { api } from '@/api/apiClient';
 import { useAuth } from '@/lib/AuthContext';
@@ -22,11 +22,9 @@ const userMenuItems = [
 { label: 'Help', icon: HelpCircle },
 { label: 'Log out', icon: LogOut, action: 'logout' }];
 
-
 const dealersMenuItems = [
 { label: 'Dealership information', route: '/dealership-information' },
 { label: 'Dealers information', route: '/dealers-information' }];
-
 
 export default function Navbar() {
   // Shared with the bottom tab bar's Profile tab (see lib/mobileMenu.js).
@@ -73,7 +71,6 @@ export default function Navbar() {
   { label: "Buyer's Tips" },
   { label: "Seller's Tips" },
   { label: 'Dealers & Dealership Tips', hasDropdown: true }];
-
 
   return (
     <nav className="bg-[hsl(var(--background))] sticky top-0 z-50 border-b border-gray-200" style={{ paddingTop: 'env(safe-area-inset-top)' }}>

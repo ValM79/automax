@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Star, X } from 'lucide-react';
 import { api } from '@/api/apiClient';
 import { FREQUENCY_LABELS, criteriaChips, defaultName } from '@/lib/savedSearchTarget';

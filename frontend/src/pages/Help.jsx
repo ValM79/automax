@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import BackButton from '../components/automarket/BackButton';
-import { ArrowLeft, ChevronDown, ChevronUp, Mail, MessageSquare } from 'lucide-react';
+import { ChevronDown, ChevronUp, Mail, MessageSquare } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';

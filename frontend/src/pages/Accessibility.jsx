@@ -1,4 +1,3 @@
-import React from 'react';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
 import { Link } from 'react-router-dom';

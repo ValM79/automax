@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { formatLocation } from '@/lib/formatLocation';
 import BackButton from '../components/automarket/BackButton';
-import { ArrowLeft, Camera, History, Trash2, Heart } from 'lucide-react';
+import { Camera, History, Trash2, Heart } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';

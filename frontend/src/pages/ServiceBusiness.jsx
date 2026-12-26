@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ExternalLink, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import BackButton from '../components/automarket/BackButton';

@@ -1,4 +1,3 @@
-import React from 'react';
 import { listingLengthText } from '@/lib/freeListings';
 import { X, MapPin, Phone, Mail, Tag, Car, Fuel, Settings, Calendar, Palette, DoorOpen } from 'lucide-react';
 

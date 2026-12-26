@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Mail, Lock, User, Building2, Eye, EyeOff, ArrowLeft, AlertCircle, KeyRound } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { api } from '@/api/apiClient';
 import { isServiceDirectoryHidden } from '@/lib/hiddenCategories';
@@ -39,7 +39,6 @@ function PasswordInput({ id, label, placeholder, value, onChange, hint }) {
 const legalLinkProps = Capacitor.isNativePlatform() ? {} : { target: "_blank", rel: "noopener noreferrer" };
 
 export default function CreateAccount() {
-  const navigate = useNavigate();
   const [form, setForm] = useState({
     email: '',
     password: '',

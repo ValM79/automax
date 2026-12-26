@@ -1,11 +1,9 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { sellerTypeOf } from '@/lib/accountType';
 import BackButton from '../components/automarket/BackButton';
 import { Link, useLocation } from 'react-router-dom';
 import { useFavorites } from '../hooks/useFavorites';
-import { getSavedSearches, removeSavedSearch } from '@/lib/savedSearches';
-import PromoBanner from '../components/automarket/PromoBanner';
-import { Search, ChevronDown, ArrowLeft, SlidersHorizontal, X } from 'lucide-react';
+import { Search, SlidersHorizontal, X } from 'lucide-react';
 import ListingCard from '../components/automarket/ListingCard';
 import ListingsLoading from '../components/automarket/ListingsLoading';
 import EmptyListings from '../components/automarket/EmptyListings';
@@ -16,15 +14,10 @@ import FiltersSidebar from '../components/automarket/FiltersSidebar';
 import Pagination from '../components/automarket/Pagination';
 import PullToRefresh from '../components/automarket/PullToRefresh';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { useUserAds, userAdToListingItem } from '../hooks/useUserAds';
+import { useUserAds } from '../hooks/useUserAds';
 import { cardThumbFor } from '@/lib/photoUpload';
 
 const ITEMS_PER_PAGE = 12;
-
-const carListings = [];
-
-
-
 
 // Subsections that map to the Cars for Sale page
 const CARS_SUBSECTIONS = ['Cars', 'New Cars', 'Vintage Cars', 'Modified Cars', 'Rally Cars', 'Breaking & Repairables', 'Electric & Hybrid Cars'];
@@ -57,13 +50,6 @@ const parseRoadTaxValue = (str) => {
   if (!str) return null;
   const m = String(str).match(/([\d.]+)/);
   return m ? parseInt(m[1], 10) : null;
-};
-const parseRoadTaxRange = (opt) => {
-  if (!opt || opt === 'Any') return null;
-  if (opt === 'Under €200') return [0, 199];
-  if (opt === '€600+') return [600, Infinity];
-  const m = opt.match(/([\d.]+)\s*[–-]\s*([\d.]+)/);
-  return m ? [parseInt(m[1], 10), parseInt(m[2], 10)] : null;
 };
 
 export default function CarsForSale() {

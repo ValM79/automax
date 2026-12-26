@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { User, Building2 } from 'lucide-react';
 
 // The round profile badge: the person's photo (or the trader's logo) when there is one, otherwise a black icon

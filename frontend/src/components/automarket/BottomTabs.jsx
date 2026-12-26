@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Home, Megaphone, MessageSquare, User } from 'lucide-react';
 import { useMobileMenuOpen, toggleMobileMenu, setMobileMenuOpen, hasMenuHost } from '@/lib/mobileMenu';

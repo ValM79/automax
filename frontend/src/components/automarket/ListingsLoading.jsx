@@ -1,4 +1,3 @@
-import React from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 // Placeholder rows shown while a category page's ads are still loading, so people never see an empty-looking

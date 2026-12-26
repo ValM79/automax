@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Mail, Link as LinkIcon, Check } from 'lucide-react';
 
 export default function ShareMenu({ onClose, title }) {
@@ -19,7 +19,7 @@ export default function ShareMenu({ onClose, title }) {
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch (e) {
+    } catch {
       /* fallback */
     }
   };

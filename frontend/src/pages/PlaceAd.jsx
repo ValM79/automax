@@ -1,13 +1,13 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { isPlaceAdCategory } from '@/lib/hiddenCategories';
 import { isBusinessType } from '@/lib/accountType';
-import { Link, useNavigate, useSearchParams, useNavigationType } from 'react-router-dom';
-import { Camera, ArrowLeft, Upload, X, User, Mail, Phone, MapPin, Tag, FileText, DollarSign, ChevronDown, Plus, Pencil, Car, Info, Star, RotateCw, Trash2, ShieldCheck } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Camera, Upload, X, User, Mail, Phone, FileText, Plus, Car, ShieldCheck } from 'lucide-react';
 import { DealerExtrasFields, emptyExtras, extrasForSave } from '../components/automarket/DealerExtras';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
 import ImageViewer from '../components/automarket/ImageViewer';
-import AdPackageSelector, { packages, isBikePackageSubsection } from '../components/automarket/AdPackageSelector';
+import AdPackageSelector, { isBikePackageSubsection } from '../components/automarket/AdPackageSelector';
 import AdPreview from '../components/automarket/AdPreview';
 import FreeListingCard from '../components/automarket/FreeListingCard';
 import { FREE_LISTINGS, FREE_PACKAGE } from '@/lib/freeListings';
@@ -36,21 +36,6 @@ const areasByCounty = {
   default: ['North', 'South', 'East', 'West', 'City Centre']
 };
 
-const sections = [
-{
-  label: 'Cars',
-  subsections: ['Cars', 'Electric & Hybrid Cars', 'Dealership Cars', 'Vintage Cars', 'Modified Cars', 'Car Parts', 'Car Extras', 'Rally Cars', 'Breaking & Repairables']
-},
-{
-  label: 'Trucks & Vans',
-  subsections: ['Trucks', 'Commercials', 'Trailers', 'Campers', 'Coaches & Buses', 'Plant Machinery', 'Motorbike Extras', 'Caravans', 'Bikes & Bicycles']
-},
-{
-  label: 'Bikes & Boats',
-  subsections: ['Motorbikes', 'Vintage Bikes', 'Scooters', 'Quads', 'Boats & Jet Skis', 'Boat Extras', 'Rent a Car', 'Recovery Service', 'Other items'].filter(isPlaceAdCategory)
-}];
-
-
 // All individual category names matching BrowseByCategory
 const browseCategories = [
 'Cars', 'Electric & Hybrid Cars', 'Dealership Cars', 'Vintage Cars', 'Modified Cars',
@@ -62,7 +47,6 @@ const browseCategories = [
 filter((c) => c !== 'Other items' && isPlaceAdCategory(c)).
 sort((a, b) => a.localeCompare(b)).
 concat('Other items');
-
 
 const categoryToSection = {
   cars: { section: 'Cars', subsection: 'Cars' },
@@ -102,10 +86,6 @@ const categoryToSection = {
   bikes: { section: 'Trucks & Vans', subsection: 'Bikes & Bicycles' },
   bicycle: { section: 'Trucks & Vans', subsection: 'Bikes & Bicycles' }
 };
-
-// All category names flattened for suggestions
-const allCategories = sections.flatMap((s) => s.subsections);
-
 
 const emptyForm = {
   category: '',
@@ -220,14 +200,12 @@ export default function PlaceAd() {
   }, [user]);
   const [photos, setPhotos] = useState([]);
   const [dragOver, setDragOver] = useState(false);
-  const [step, setStep] = useState('form'); // 'form' | 'preview'
   const [categoryStarted, setCategoryStarted] = useState(false);
   useEffect(() => {
     if (!user?.id || !draftRestored.current || draftDone.current) return;
     savedDraft = { userId: user.id, form, photos, categoryStarted };
   }, [form, photos, categoryStarted, user]);
   const [viewerIndex, setViewerIndex] = useState(null);
-  const [showSuggestions, setShowSuggestions] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [formErrors, setFormErrors] = useState({});
   const [sellError, setSellError] = useState('');
@@ -241,39 +219,6 @@ export default function PlaceAd() {
   const isVintageYear = form.vehicleYear && parseInt(form.vehicleYear, 10) <= 2000;
   const isCarSubsection = ['Cars', 'Electric & Hybrid Cars', 'Dealership Cars', 'Modified Cars', 'Rally Cars', 'Breaking & Repairables', ''].includes(form.subsection);
   const showVintageSuggestion = isVintageYear && isCarSubsection && form.subsection !== 'Vintage Cars' && !vintageSuggestionDismissed;
-
-  // Subsection → route mapping for redirect after payment
-  const subsectionToRoute = {
-    'Cars': '/cars-for-sale',
-    'New Cars': '/cars-for-sale',
-    'Dealership Cars': '/dealership-cars',
-    'Electric & Hybrid Cars': '/electric-hybrid-cars',
-    'Cars from Dealerships': '/dealership-cars',
-    'Vintage Cars': '/vintage-cars',
-    'Modified Cars': '/modified-cars',
-    'Rally Cars': '/rally-cars',
-    'Breaking & Repairables': '/breaking-repairables',
-    'Car Parts': '/car-parts',
-    'Car Extras': '/car-extras',
-    'Trucks': '/trucks',
-    'Commercials': '/commercials',
-    'Trailers': '/trailers',
-    'Campers': '/campers',
-    'Coaches & Buses': '/coaches-buses',
-    'Plant Machinery': '/plant-machinery',
-    'Caravans': '/caravans',
-    'Motorbike Extras': '/motorbike-extras',
-    'Bikes & Bicycles': '/bikes-bicycles',
-    'Motorbikes': '/motorbikes',
-    'Vintage Bikes': '/vintage-bikes',
-    'Scooters': '/scooters',
-    'Quads': '/quads',
-    'Boats & Jet Skis': '/boats',
-    'Boat Extras': '/boat-extras',
-    'Rent a Car': '/car-rent',
-    'Recovery Service': '/recovery-service',
-    'Other items': '/other-motor'
-  };
 
   // Redirect after successful Stripe payment.
   // The ad was already created as 'pending' before checkout and is activated
@@ -362,25 +307,6 @@ export default function PlaceAd() {
       section: sectionMatch ? sectionMatch.section : 'Bikes & Boats'
     }));
   };
-
-  const handleSelectSuggestion = (categoryName) => {
-    const key = categoryName.toLowerCase();
-    const match = categoryToSection[key];
-    if (match) {
-      setForm((f) => ({ ...f, category: categoryName, section: match.section, subsection: match.subsection }));
-    } else {
-      setForm((f) => ({ ...f, category: categoryName, section: categoryName, subsection: categoryName }));
-    }
-    setShowSuggestions(false);
-    setCategoryStarted(true);
-  };
-
-  const filteredSuggestions = form.category.trim() ?
-  allCategories.filter((c) => c.toLowerCase().includes(form.category.trim().toLowerCase())) :
-  [];
-
-  const currentSectionObj = sections.find((s) => s.label === form.section);
-  const subsections = currentSectionObj ? currentSectionObj.subsections : [];
 
   const areas = areasByCounty[form.county] || areasByCounty.default;
 
@@ -817,8 +743,6 @@ export default function PlaceAd() {
                   enterLabel="Enter body type..." />
               </div>
 
-
-
               {/* NCT Expiry */}
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1.5">NCT Expiry</label>
@@ -1198,7 +1122,6 @@ export default function PlaceAd() {
               setSelectedPackage(pkg);
               setPackageLimits({ listingDays: pkg.listingDays, maxPhotos: pkg.maxPhotos });
             }} />}
-          
 
           {/* Actions */}
           <div className="flex flex-col gap-3 pb-10">
@@ -1353,7 +1276,7 @@ export default function PlaceAd() {
                       finishDraft();
                       navigate(user?.seller_type === 'dealer' ? `/seller-ads/${user.id}` : '/my-ads');
                       return;
-                    } catch (verifyErr) {
+                    } catch {
                       setSellError('We received your payment but could not activate the ad yet. Please check My Ads in a moment, or contact support.');
                       return;
                     }

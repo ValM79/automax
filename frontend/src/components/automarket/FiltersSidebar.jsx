@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { ChevronDown, ChevronUp, Plus, X } from 'lucide-react';
 import MobileSelect from './MobileSelect';
 import MakeSelector from './MakeSelector';
@@ -9,35 +9,17 @@ import { priceOptions } from '@/lib/priceOptions';
 import { mileageOptions } from '@/lib/mileageOptions';
 import { categoryVehicles } from './categoryVehicles';
 
-const makes = ['All makes', 'Audi', 'BMW', 'Ford', 'Hyundai', 'Nissan', 'Renault', 'Toyota', 'Volkswagen'];
-const models = ['All models', 'Corolla', 'Golf', 'Focus', 'IX20', 'A4', '3 Series'];
-const trims = ['All trims', 'SE', 'Sport', 'Executive', 'Comfort', 'Premium'];
 const years = Array.from({ length: 2026 - 1970 + 1 }, (_, i) => String(2026 - i));
 const counties = ['All Ireland', 'Dublin', 'Cork', 'Galway', 'Limerick', 'Waterford', 'Kilkenny', 'Mayo', 'Kerry', 'Clare', 'Tipperary', 'Roscommon', 'Westmeath', 'Wexford', 'Wicklow', 'Meath', 'Kildare', 'Other'];
 
-const radii = ['+5km', '+10km', '+20km', '+50km', '+100km', 'Nationwide'];
 const fuelTypes = ['Petrol', 'Diesel', 'Electric', 'Hybrid', 'Plug-in Hybrid', 'LPG', 'Other'];
 const transmissions = ['Manual', 'Automatic', 'Semi-Automatic'];
-const bodyTypeImages = {
-  SUV: '/img/3ec760ce2_generated_image.jpg',
-  Estate: '/img/cd2cf6c5c_generated_image.jpg',
-  Hatchback: '/img/2f0d7d7fc_generated_image.jpg',
-  Saloon: '/img/fbd551b69_generated_image.jpg',
-  MPV: '/img/e56235d3c_generated_image.jpg',
-  Coupe: '/img/0cb9c1f70_generated_image.jpg',
-  Van: '/img/e655d5475_generated_image.jpg',
-  Convertible: '/img/93eab3099_generated_image.jpg',
-  'Pick Up': '/img/d65af73b5_generated_image.jpg'
-};
 
-const bodyTypes = ['SUV', 'Estate', 'Hatchback', 'Saloon', 'MPV', 'Coupe', 'Van', 'Convertible', 'Pick Up', 'Other'];
 const engineSizes = ['Under 1.0L', '1.0–1.4L', '1.4–1.8L', '1.8–2.0L', '2.0–2.5L', '2.5–3.0L', '3.0L+'];
 const enginePowers = ['Any', 'Under 75hp', '75–100hp', '100–150hp', '150–200hp', '200–300hp', '300hp+'];
 const seatOptions = ['Any', '2', '4', '5', '6', '7', '8+'];
 const doorOptions = ['Any', '2', '3', '4', '5'];
 const colours = ['Any', 'Black', 'White', 'Silver', 'Grey', 'Navy Blue', 'Blue', 'Red', 'Burgundy', 'Green', 'Yellow', 'Orange', 'Brown', 'Beige', 'Gold', 'Bronze', 'Purple', 'Pink', 'Turquoise', 'Champagne', 'Graphite', 'Copper'];
-const roadTaxOptions = ['Under €200', '€200–€400', '€400–€600', '€600+'];
-const nctOptions = ['Any', 'Valid NCT/CVRT', 'Expiring in 3 months', 'Expiring in 6 months', 'Expiring in 12 months', 'No NCT/CVRT'];
 const adTypes = ['All', 'For Sale', 'Wanted'];
 
 function Section({ title, defaultOpen = true, children, alwaysOpen = false }) {
@@ -77,19 +59,15 @@ export default function FiltersSidebar({ onFilterChange, hideFuelType = false, h
   const cv = categoryVehicles(category);
   const [resetKey, setResetKey] = useState(0);
   const [sellerType, setSellerType] = useState('Both');
-  const [ratings, setRatings] = useState([]);
   const [vehicles, setVehicles] = useState(() => [newVehicle(fixedMake)]);
   const [yearFrom, setYearFrom] = useState('');
   const [yearTo, setYearTo] = useState('');
-  const [warranty, setWarranty] = useState('');
-  const [verifications, setVerifications] = useState([]);
   const [priceFrom, setPriceFrom] = useState('');
   const [priceTo, setPriceTo] = useState('');
   const [mileageFrom, setMileageFrom] = useState('');
   const [mileageTo, setMileageTo] = useState('');
   const [county, setCounty] = useState('All Ireland');
   const [customLocation, setCustomLocation] = useState('');
-  const [radius, setRadius] = useState('+5km');
   const [showAllFuel, setShowAllFuel] = useState(true);
   const [fuelSelected, setFuelSelected] = useState([]);
   const [transSelected, setTransSelected] = useState([]);
@@ -110,19 +88,15 @@ export default function FiltersSidebar({ onFilterChange, hideFuelType = false, h
   const [ownership, setOwnership] = useState([]);
   const [roadTaxFrom, setRoadTaxFrom] = useState('');
   const [roadTaxTo, setRoadTaxTo] = useState('');
-  const [reserveOnline, setReserveOnline] = useState(false);
   const [adType, setAdType] = useState('All');
-  const [trusted, setTrusted] = useState(false);
 
   const handleReset = () => {
     setSellerType('Both');
-    setRatings([]);
     setVehicles([newVehicle(fixedMake)]);
     setYearFrom('');setYearTo('');
-    setWarranty('');setVerifications([]);
     setPriceFrom('');setPriceTo('');
     setMileageFrom('');setMileageTo('');
-    setCounty('All Ireland');setCustomLocation('');setRadius('+5km');
+    setCounty('All Ireland');setCustomLocation('');
     setShowAllFuel(true);setFuelSelected([]);
     setTransSelected([]);setBodySelected([]);setBodyType('');
     setEngineSize('');
@@ -132,7 +106,7 @@ export default function FiltersSidebar({ onFilterChange, hideFuelType = false, h
     setSeatsSelected([]);setDoorsSelected([]);
     setColoursSelected([]);setNctFrom('');setNctTo('');
     setOwnership([]);setRoadTaxFrom('');setRoadTaxTo('');
-    setReserveOnline(false);setAdType('All');setTrusted(false);
+    setAdType('All');
     setResetKey((k) => k + 1);
   };
 

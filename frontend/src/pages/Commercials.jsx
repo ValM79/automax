@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import BackButton from '../components/automarket/BackButton';
 import { useUserAds, userAdToListingItem } from '../hooks/useUserAds';
 import { useFavorites } from '../hooks/useFavorites';

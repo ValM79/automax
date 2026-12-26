@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 
@@ -34,7 +33,6 @@ const footerSections = [
   { label: 'Advertisement', route: '/advertisement' }]
 
 }];
-
 
 export default function Footer() {
   return (

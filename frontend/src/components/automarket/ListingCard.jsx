@@ -1,17 +1,9 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { formatLocation } from '@/lib/formatLocation';
 import { Camera, ShieldCheck } from 'lucide-react';
 import SaveHeart from './SaveHeart';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { rememberListingPosition } from '@/lib/listingPosition';
-
-const STATUS_BADGE_STYLES = {
-  'Newly Listed': 'bg-blue-100 text-blue-700 border-blue-200',
-  'Price Reduced': 'bg-orange-100 text-orange-700 border-orange-200',
-  'Hot Deal': 'bg-red-100 text-red-700 border-red-200',
-  'Just In': 'bg-green-100 text-green-700 border-green-200',
-  'Almost Gone': 'bg-yellow-100 text-yellow-700 border-yellow-200'
-};
 
 /**
  * Shared listing card matching the Cars Ireland reference layout.

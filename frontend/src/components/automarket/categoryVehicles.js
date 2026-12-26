@@ -378,8 +378,6 @@ const CATEGORIES = {
   },
 };
 
-export const categoryNames = Object.keys(CATEGORIES);
-
 // the lists for one category, or null when the category has no lists of its own (cars use the car lists)
 export function categoryVehicles(category) {
   const c = CATEGORIES[category];

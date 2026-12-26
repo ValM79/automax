@@ -23,4 +23,4 @@ export const FREE_PACKAGE = { name: 'Free', price: 'Free', listingDays: FREE_ADS
 
 // Live free ads one account may have: matches freeLimitFor in backend/lambda/_lib/freeListing.mjs (shown in the card text only).
 // null = no limit (user decision 2026-11-10); it was 3 for private sellers and 20 for business accounts.
-export const freeLimitText = (sellerType) => null;
+export const freeLimitText = () => null;

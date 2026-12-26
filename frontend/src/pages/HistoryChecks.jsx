@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import BackButton from '../components/automarket/BackButton';
-import { ArrowLeft, Download, FileText } from 'lucide-react';
+import { Download, FileText } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/automarket/Navbar';
 import Footer from '../components/automarket/Footer';
@@ -8,7 +8,7 @@ import PullToRefresh from '../components/automarket/PullToRefresh';
 import { queryClientInstance } from '@/lib/query-client';
 
 export default function HistoryChecks() {
-  const [historyChecks, setHistoryChecks] = useState([
+  const [historyChecks] = useState([
     {
       id: 1,
       vehicleTitle: '2019 BMW 3 Series',

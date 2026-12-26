@@ -422,7 +422,6 @@ export default function VehicleDetail() {
         sellerName={car.fullName || car.sellerType || 'Private Seller'}
         adTitle={car.title}
         onSend={handleSendMessage} />
-      
 
       <Footer />
     </div>);

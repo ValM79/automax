@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { X } from 'lucide-react';
 import { api } from '@/api/apiClient';
 import { IRISH_COUNTIES } from '@/lib/counties';

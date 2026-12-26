@@ -1,4 +1,3 @@
-import React from 'react';
 import { ShieldCheck, ClipboardCheck, Truck } from 'lucide-react';
 
 // Extras a Dealer can tick on an ad: Warranty, History and Delivery, each with an optional short detail

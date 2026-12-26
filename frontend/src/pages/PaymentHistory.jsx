@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import BackButton from '../components/automarket/BackButton';
 import { Download, CreditCard } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -98,8 +98,6 @@ export default function PaymentHistory() {
       setDownloadingId(null);
     }
   };
-
-  const totalSpent = payments.reduce((sum, p) => sum + p.amount, 0);
 
   if (isLoadingAuth || loading) {
     return (

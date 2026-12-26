@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import BackButton from '../components/automarket/BackButton';
 import { Link } from 'react-router-dom';
-import { Search, ChevronDown, ArrowLeft } from 'lucide-react';
+import { Search } from 'lucide-react';
 import ListingCard from '../components/automarket/ListingCard';
 import ListingsLoading from '../components/automarket/ListingsLoading';
 import EmptyListings from '../components/automarket/EmptyListings';
@@ -18,9 +18,6 @@ const ITEMS_PER_PAGE = 12;
 
 const listings = [];
 
-
-
-
 export default function ModifiedCars() {
   const [search, setSearch] = useState('');
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -34,7 +31,7 @@ export default function ModifiedCars() {
   const parsePrice = (str) => str ? parseInt(str.replace(/[€,]/g, ''), 10) : null;
   const allFiltered = allListings.filter((item) => {
     if (search && !item.title.toLowerCase().includes(search.toLowerCase()) && !(item.location || '').toLowerCase().includes(search.toLowerCase())) return false;
-    const { vehicles, yearFrom, yearTo, priceFrom, priceTo, county } = activeFilters;
+    const { yearFrom, yearTo, priceFrom, priceTo, county } = activeFilters;
     if (county && county !== 'All Ireland' && !(item.location || '').toLowerCase().includes(county.replace('Co. ', '').toLowerCase())) return false;
     const itemPrice = parsePrice(typeof item.price === 'string' ? item.price : String(item.price || ''));
     if (priceFrom && itemPrice && itemPrice < parsePrice(priceFrom)) return false;
