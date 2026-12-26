@@ -1,8 +1,8 @@
-// Scheduled (EventBridge, daily). Emails every ad owner (Private, Trader, Dealership and Dealer accounts alike) when a live ad has 5 days
+// Scheduled (EventBridge, daily). Emails every ad owner (Private, Trader, Dealership and Dealer accounts alike) when a live ad has 3 days
 // or less left of its listing period. A free ad is renewed automatically (see lambda/adLifecycle), so its owner is told it will be renewed
 // and moved to the top, and to mark it sold if it has gone. A paid ad gets the warning to renew it before it comes off AutoMax.
 //
-// - One email per owner per run, listing all their ads that entered the 5-day window (an owner with several ads is not spammed).
+// - One email per owner per run, listing all their ads that entered the 3-day window (an owner with several ads is not spammed).
 // - Each ad is marked once it was warned: expiry_notice_for = the created_date of the period that was warned about. A renewal moves
 //   created_date forward, so the renewed ad gets its own warning later. If the email fails nothing is marked and the next daily run
 //   tries again, for as long as the ad is still inside the window.
@@ -12,7 +12,7 @@ import { ddb, TABLES, getSecrets, sanitize } from '../_lib/common.mjs';
 import { autoRenews } from '../_lib/freeListing.mjs';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-export const WARN_DAYS = 5;
+export const WARN_DAYS = 3;
 
 const formatDate = (ms) => new Date(ms).toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Dublin' });
 

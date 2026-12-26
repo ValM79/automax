@@ -104,10 +104,10 @@ export default function MyAds() {
     navigate(`/renew-ad/${ad.id}`);
   };
 
-  // Live ads with 5 days or less left that the owner has to renew: warned about here (and by email, see lambda/adExpiryNotice).
+  // Live ads with 3 days or less left that the owner has to renew: warned about here (and by email, see lambda/adExpiryNotice).
   // Free ads renew by themselves, so they are not listed.
   const expiringAds = ads
-    .filter((a) => a.status === 'active' && !autoRenews(a) && adDaysLeft(a) != null && adDaysLeft(a) > 0 && adDaysLeft(a) <= 5)
+    .filter((a) => a.status === 'active' && !autoRenews(a) && adDaysLeft(a) != null && adDaysLeft(a) > 0 && adDaysLeft(a) <= 3)
     .sort((a, b) => adDaysLeft(a) - adDaysLeft(b));
   const daysText = (n) => `${n} day${n === 1 ? '' : 's'}`;
 
@@ -148,7 +148,7 @@ export default function MyAds() {
 
         {expiringAds.length > 0 &&
           <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="alert">
-            <p className="font-semibold">{expiringAds.length === 1 ? 'One of your ads expires within 5 days.' : expiringAds.length + ' of your ads expire within 5 days.'}</p>
+            <p className="font-semibold">{expiringAds.length === 1 ? 'One of your ads expires within 3 days.' : expiringAds.length + ' of your ads expire within 3 days.'}</p>
             <p className="mt-0.5">Renew to keep {expiringAds.length === 1 ? 'it' : 'them'} listed. We have also emailed you a reminder.</p>
             <ul className="mt-2 flex flex-col gap-1.5">
               {expiringAds.map((ad) => (
@@ -244,7 +244,7 @@ export default function MyAds() {
                         <span className="inline-flex items-center gap-1.5"><Eye className="w-4 h-4" /> Views: {Number(ad.view_count) || 0}</span>
                         <span className="inline-flex items-center gap-1.5"><Lock className="w-4 h-4" /> Saved: {Number(ad.save_count) || 0}</span>
                         {ad.status === 'active' && adDaysLeft(ad) != null && adDaysLeft(ad) > 0 &&
-                          <span className={`inline-flex items-center gap-1.5 ${adDaysLeft(ad) <= 5 && !autoRenews(ad) ? 'font-semibold text-amber-700' : ''}`}><Clock className="w-4 h-4" /> {autoRenews(ad) ? `Renews automatically in ${daysText(adDaysLeft(ad))}` : `Days left: ${adDaysLeft(ad)}${adDaysLeft(ad) <= 5 ? ' · expires soon' : ''}`}</span>
+                          <span className={`inline-flex items-center gap-1.5 ${adDaysLeft(ad) <= 3 && !autoRenews(ad) ? 'font-semibold text-amber-700' : ''}`}><Clock className="w-4 h-4" /> {autoRenews(ad) ? `Renews automatically in ${daysText(adDaysLeft(ad))}` : `Days left: ${adDaysLeft(ad)}${adDaysLeft(ad) <= 3 ? ' · expires soon' : ''}`}</span>
                         }
                       </div>
                     </div>

@@ -90,8 +90,8 @@ test('not renewed: a free ad with time left, a sold ad; a paid ad still expires'
 
 test('owners are told a free ad will be renewed and moved to the top; a paid ad still gets the expiry warning', async () => {
   seed(
-    ad('Golf', { created_date: daysAgo(58) }),
-    ad('Transit', { packageName: 'Basic', listingDays: 60, created_date: daysAgo(57) }),
+    ad('Golf', { created_date: daysAgo(59.5) }),
+    ad('Transit', { packageName: 'Basic', listingDays: 60, created_date: daysAgo(57.5) }),
   );
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (_url, opts) => { sent.push(JSON.parse(opts.body)); return { ok: true }; };
