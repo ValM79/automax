@@ -13,7 +13,7 @@ export default function FreeListingCard({ sellerType }) {
       <div className="border-2 border-primary bg-primary/5 rounded-xl p-5">
         <p className="text-3xl font-bold text-foreground mb-3">€0</p>
         <ul className="flex flex-col gap-1.5">
-          {[listingLengthText(pkg.listingDays), `Up to ${pkg.maxPhotos} photos`].map((f) => (
+          {[listingLengthText(pkg.listingDays, pkg.name), `Up to ${pkg.maxPhotos} photos`].map((f) => (
             <li key={f} className="flex items-center gap-2 text-sm text-foreground"><Check className="w-4 h-4 text-primary shrink-0" /> {f}</li>
           ))}
         </ul>

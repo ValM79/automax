@@ -9,7 +9,8 @@
 //   - and, when the search has them, the ad's model type is one of its model types, its year, price and mileage (in km; miles are converted) are inside its range and the ad is in its county.
 // One email per person per run, listing the new ads under each search (an ad that fits two searches is listed once).
 // After a successful email every alert of that person is marked as checked up to the start of this run; if the email fails nothing
-// is marked, so the next run tries again. A renewed ad (it has more than one payment) is not "new" and is skipped.
+// is marked, so the next run tries again. A renewed ad is not "new": it has more than one payment, or (free ads) it keeps the date it was
+// first listed in originalCreatedDate, and that date is what counts.
 import { ScanCommand, GetCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { ddb, TABLES, getSecrets, sanitize } from '../_lib/common.mjs';
 
@@ -21,8 +22,9 @@ const FREQUENCIES = ['instant', 'daily', 'off'];
 // an alert from before saved searches had a frequency was emailed once a day
 const frequencyOf = (a) => (FREQUENCIES.includes(a.frequency) ? a.frequency : 'daily');
 
-// when the ad went live: paid for (the first payment), else placed. A pending ad is created long before it is paid for.
-export const liveSince = (ad) => (Array.isArray(ad.paymentHistory) && ad.paymentHistory[0]?.date) || ad.created_date;
+// when the ad went live: paid for (the first payment), else first listed (a renewal moves created_date forward), else placed.
+// A pending ad is created long before it is paid for.
+export const liveSince = (ad) => (Array.isArray(ad.paymentHistory) && ad.paymentHistory[0]?.date) || ad.originalCreatedDate || ad.created_date;
 
 // "6,500" -> 6500; "6500.50" -> 6500; nothing usable -> null
 const numberOf = (v) => {
@@ -165,7 +167,7 @@ export const handler = async (event) => {
   const alerts = dueFor(await scanAll({ TableName: TABLES.SearchAlert }), mode);
   if (!alerts.length) { console.log(`Search alerts (${mode}): no saved searches`); return { mode, alerts: 0, emails: 0 }; }
   // every attribute is aliased (#name): several ad field names are DynamoDB reserved words (status, location...)
-  const fields = ['id', 'title', 'price', 'currency', 'area', 'county', 'location', 'vehicleMake', 'vehicleModel', 'vehicleTrim', 'vehicleYear', 'mileage', 'subsection', 'created_by_id', 'created_date', 'listingDays', 'paymentHistory', 'status'];
+  const fields = ['id', 'title', 'price', 'currency', 'area', 'county', 'location', 'vehicleMake', 'vehicleModel', 'vehicleTrim', 'vehicleYear', 'mileage', 'subsection', 'created_by_id', 'created_date', 'originalCreatedDate', 'listingDays', 'paymentHistory', 'status'];
   // all live ads, not only recent ones: an ad is created long before it is paid for, and "new" means when it went live (liveSince)
   const ads = await scanAll({
     TableName: TABLES.UserAd,

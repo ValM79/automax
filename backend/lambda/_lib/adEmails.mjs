@@ -1,5 +1,5 @@
 import { getSecrets, sanitize } from './common.mjs';
-import { hasNoEnd } from './freeListing.mjs';
+import { hasNoEnd, FREE_AUTO_RENEW } from './freeListing.mjs';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -32,7 +32,11 @@ export async function sendAdLiveEmail({ to, ad, packageName, listingDays, amount
       `Ad: ${title}`,
       noEnd ? `Package: ${packageName} (no time limit)` : `Package: ${packageName} (${listingDays} days)`,
       ...(amountCents ? [`Amount paid: €${(amountCents / 100).toFixed(2)}`] : []),
-      noEnd ? 'Your ad stays live until you mark it as sold or remove it.' : `Live until: ${liveUntil}`,
+      noEnd
+        ? 'Your ad stays live until you mark it as sold or remove it.'
+        : free && FREE_AUTO_RENEW
+          ? `Listed until ${liveUntil}. Then we renew it for free and place it back at the top of the list, until you mark it as sold or remove it.`
+          : `Live until: ${liveUntil}`,
       '',
       `Manage your ads: ${origin}/my-ads`,
       ...(free ? [] : [`Payment records and receipts: ${origin}/payment-history`]),

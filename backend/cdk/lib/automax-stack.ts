@@ -748,7 +748,7 @@ export class AutomaxStack extends cdk.Stack {
       targets: [new eventsTargets.LambdaFunction(adLifecycleFn)],
     });
 
-    // Daily 5-day warning email for every ad about to reach the end of its paid listing period, whatever the account type
+    // Daily 3-day warning email for every ad about to reach the end of its paid listing period, whatever the account type
     // (see lambda/adExpiryNotice). Runs at 08:00 UTC, which is 08:00 or 09:00 in Ireland. Reads/marks ads, reads the owner's
     // profile for the email address, sends through Resend (app secrets).
     const adExpiryNoticeFn = new lambdaNode.NodejsFunction(this, 'AdExpiryNoticeFn', {

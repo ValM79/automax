@@ -1,16 +1,18 @@
-// Scheduled (EventBridge, daily). Emails every ad owner (Private, Trader, Dealership and Dealer accounts alike) when a live ad has 5 days
-// or less left of its paid listing period, so they can renew it before it comes off AutoMax. The same warning is shown in My Ads.
+// Scheduled (EventBridge, daily). Emails every ad owner (Private, Trader, Dealership and Dealer accounts alike) when a live ad has 3 days
+// or less left of its listing period. A free ad is renewed automatically (see lambda/adLifecycle), so its owner is told it will be renewed
+// and moved to the top, and to mark it sold if it has gone. A paid ad gets the warning to renew it before it comes off AutoMax.
 //
-// - One email per owner per run, listing all their ads that entered the 5-day window (an owner with several ads is not spammed).
+// - One email per owner per run, listing all their ads that entered the 3-day window (an owner with several ads is not spammed).
 // - Each ad is marked once it was warned: expiry_notice_for = the created_date of the period that was warned about. A renewal moves
 //   created_date forward, so the renewed ad gets its own warning later. If the email fails nothing is marked and the next daily run
 //   tries again, for as long as the ad is still inside the window.
 // - Only 'active' ads that have a paid period (listingDays) are considered; sold, pending and expired ads are never warned about.
 import { ScanCommand, GetCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { ddb, TABLES, getSecrets, sanitize } from '../_lib/common.mjs';
+import { autoRenews } from '../_lib/freeListing.mjs';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-export const WARN_DAYS = 5;
+export const WARN_DAYS = 3;
 
 const formatDate = (ms) => new Date(ms).toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Dublin' });
 
@@ -69,6 +71,35 @@ export function buildEmail({ name, ads, origin }) {
   return { subject, text };
 }
 
+export function buildRenewalEmail({ name, ads, origin }) {
+  const lines = ads.map((a) => `• ${sanitize(a.title, 100) || 'Your ad'}: renews by ${formatDate(a.endsAt)}`);
+  const single = ads.length === 1;
+  const subject = single
+    ? `Your AutoMax ad will be renewed and moved to the top: ${sanitize(ads[0].title, 80) || 'your ad'}`
+    : `${ads.length} of your AutoMax ads will be renewed and moved to the top`;
+  const text = [
+    `Hi ${sanitize(name, 60) || 'there'},`,
+    '',
+    single
+      ? 'Good news: we are going to renew your ad, free of charge, and place it back at the top of the list.'
+      : 'Good news: we are going to renew your ads, free of charge, and place them back at the top of the list.',
+    '',
+    ...lines,
+    '',
+    'You do not need to do anything.',
+    '',
+    single
+      ? 'Already sold it? Open My Ads, press the three dots on the ad and choose Mark as Sold, so buyers stop contacting you about it.'
+      : 'Already sold one? Open My Ads, press the three dots on that ad and choose Mark as Sold, so buyers stop contacting you about it.',
+    '',
+    `My Ads: ${origin}/my-ads`,
+    '',
+    'This is a service message about your ad, so it is sent to every account.',
+    'Thank you for using AutoMax.',
+  ].join('\n');
+  return { subject, text };
+}
+
 async function scanActiveAds() {
   const ads = [];
   let key;
@@ -78,7 +109,7 @@ async function scanActiveAds() {
       FilterExpression: '#status = :active AND attribute_exists(listingDays) AND attribute_exists(created_date)',
       ExpressionAttributeNames: { '#status': 'status' },
       ExpressionAttributeValues: { ':active': 'active' },
-      ProjectionExpression: 'id, #status, title, listingDays, created_date, created_by_id, email, fullName, businessName, expiry_notice_for',
+      ProjectionExpression: 'id, #status, title, listingDays, created_date, created_by_id, email, fullName, businessName, expiry_notice_for, packageName',
       ExclusiveStartKey: key,
     }));
     ads.push(...(res.Items || []));
@@ -127,10 +158,14 @@ export const handler = async () => {
         const to = profile?.email || ads.find((a) => a.email)?.email;
         if (!to) { noAddress += 1; continue; }
         const name = profile?.business_name || profile?.display_name || ads[0].businessName || ads[0].fullName;
-        const { subject, text } = buildEmail({ name, ads, origin });
-        await sendEmail(to, subject, text, RESEND_API_KEY);
-        for (const ad of ads) await markNoticed(ad);
-        emails += 1;
+        // one email for the ads that renew by themselves, another for any paid ads that need the owner to act
+        for (const [group, build] of [[ads.filter(autoRenews), buildRenewalEmail], [ads.filter((a) => !autoRenews(a)), buildEmail]]) {
+          if (!group.length) continue;
+          const { subject, text } = build({ name, ads: group, origin });
+          await sendEmail(to, subject, text, RESEND_API_KEY);
+          for (const ad of group) await markNoticed(ad);
+          emails += 1;
+        }
       } catch (err) {
         failed += 1;
         console.error(`Expiry notice for owner ${ownerId} failed (will retry on the next run):`, err.message);
