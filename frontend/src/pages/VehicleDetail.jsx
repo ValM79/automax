@@ -204,7 +204,7 @@ export default function VehicleDetail() {
     const title = `${car.title} | AutoMax`;
     const descParts = [
       car.year, car.title, 'for sale',
-      car.location ? `in ${car.location}` : 'in Ireland',
+      `in ${formatLocation(car.location)}`,
       car.mileage ? `· ${car.mileage}` : '',
       car.fuel || car.engine ? `· ${car.fuel || car.engine}` : '',
     ].filter(Boolean).join(' ');
@@ -270,7 +270,7 @@ export default function VehicleDetail() {
   // shown under the title; nothing is shown for an ad with no price
   const hasPrice = isNaN(priceNum) ? !!car.price : priceNum > 0;
 
-  const locationShort = car.location ? car.location.split(',').pop().trim() : null;
+  const locationShort = formatLocation(car.location).split(',')[0]; // the county
   const metaParts = [car.year, car.fuel || car.engine, car.mileage, timeAgo, viewCount != null ? `${viewCount} view${viewCount !== 1 ? 's' : ''}` : null, formatLocation(car.location)].filter(Boolean);
 
   const specItems = [
