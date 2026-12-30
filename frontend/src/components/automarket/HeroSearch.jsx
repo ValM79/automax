@@ -210,7 +210,8 @@ export default function HeroSearch() {
   return (
     <section className="relative overflow-hidden">
       <div className="absolute inset-0">
-        <img src={HERO_IMAGE} alt="Family with blue car" className="w-full h-full object-cover" />
+        {/* eslint-disable-next-line react/no-unknown-property -- React 18 only knows the lowercase name */}
+        <img src={HERO_IMAGE} fetchpriority="high" alt="Family with blue car" className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/30 to-transparent" />
       </div>
 

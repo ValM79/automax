@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { smallPicture } from '@/lib/smallPicture';
 
 // Make logos are served from our own site (public/img/makes, see the README there). A make without a file there falls back to a letter.
 // The site lets browsers keep these files for a year under their file name, so bump LOGO_VERSION whenever a logo file is replaced.
@@ -111,7 +112,9 @@ function MakeRow({ label, logo }) {
             </div>
           ) : (
             <img
-              src={logo.startsWith('/img/makes/') ? `${logo}?v=${LOGO_VERSION}` : logo}
+              src={`${smallPicture(logo)}?v=${LOGO_VERSION}`}
+              loading="lazy"
+              decoding="async"
               alt={label}
               className="max-w-full max-h-full object-contain"
               onError={() => setImgError(true)}

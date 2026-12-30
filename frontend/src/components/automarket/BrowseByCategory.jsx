@@ -1,4 +1,5 @@
 import { isVisibleCategory } from '@/lib/hiddenCategories';
+import { smallPicture } from '@/lib/smallPicture';
 import { useNavigate } from 'react-router-dom';
 
 const IMG = {
@@ -94,13 +95,13 @@ function CategoryIcon({ imgKey, isAllMotor, isOther, whiten }) {
   if (isOther) {
     return (
       <div className="w-12 h-9 flex items-center justify-center flex-shrink-0 bg-card rounded overflow-hidden">
-        <img src={IMG.otherItems} alt="" className="max-w-full max-h-full object-contain" style={fitStyle('otherItems')} />
+        <img src={smallPicture(IMG.otherItems)} alt="" loading="lazy" decoding="async" className="max-w-full max-h-full object-contain" style={fitStyle('otherItems')} />
       </div>);
   }
   return (
     <div className="w-12 h-9 flex items-center justify-center flex-shrink-0 bg-card rounded overflow-hidden">
       {/* the two page banners have a light-grey studio background; a small lift makes it match the white of the others */}
-      <img src={IMG[imgKey]} alt="" className="max-w-full max-h-full object-contain" style={{ ...(whiten ? { filter: `brightness(${typeof whiten === 'number' ? whiten : 1.08})` } : {}), ...fitStyle(imgKey) }} />
+      <img src={smallPicture(IMG[imgKey])} alt="" loading="lazy" decoding="async" className="max-w-full max-h-full object-contain" style={{ ...(whiten ? { filter: `brightness(${typeof whiten === 'number' ? whiten : 1.08})` } : {}), ...fitStyle(imgKey) }} />
     </div>);
 }
 
